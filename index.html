@@ -163,7 +163,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
 .whx{pointer-events:auto;position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(3,25,52,.5);color:#fff;font-size:20px;cursor:pointer}
 .whtop{position:absolute;left:64px;right:64px;top:max(10px,env(safe-area-inset-top));text-align:center}
 .whtop b{display:block;font:700 clamp(17px,4.6vw,22px)/1.3 "Charm","Sarabun",serif}.whtop i{display:block;font-style:normal;font-size:12px;opacity:.9}
-.whinfo{font-size:13px;opacity:.9;margin-top:2px;font-variant-numeric:tabular-nums}
+.whinfo{font-size:16px;font-weight:700;opacity:.95;margin-top:4px;font-variant-numeric:tabular-nums}
 .whbot{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px}
 .whbot .btn{pointer-events:auto;flex:none;min-width:190px;min-height:48px}
 .ver{text-align:center;font-size:12px;opacity:.55;margin-top:16px}
@@ -277,7 +277,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
       <div class="hero"><h2 data-i="startT">Water Dedication</h2><p data-i="startS">Choose how you would like to pour</p></div>
       <button class="pick" id="pickScreen"><span class="pv" id="pvScreen"></span><b data-i="pickA">Vessel &amp; place</b><span data-i="pickAd">The original style: choose a vessel and where the water falls.</span></button>
       <button class="pick" id="pickGlass"><span class="pv"><svg viewBox="0 0 120 120"><defs><linearGradient id="pgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd6ff"/><stop offset="1" stop-color="#0f5fb0"/></linearGradient></defs><path d="M30 24 L90 24 L83 104 L37 104 Z" fill="rgba(200,230,255,.1)" stroke="#fff" stroke-width="2"/><path d="M33 42 Q60 36 87 42 L83 98 L37 98 Z" fill="url(#pgw)"/><ellipse cx="60" cy="24" rx="30" ry="3" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M38 30 L42 96" stroke="#fff" stroke-width="3" opacity=".35"/></svg></span><b data-i="pickB">Pour water (glass)</b><span data-i="pickBd">A glass of water you pour by tilting the phone — full screen or inside the page.</span></button>
-      <p class="ver">Version 24 · 2 Dec 2026</p>
+      <p class="ver">Version 25 · 2 Dec 2026</p>
     </section>
     <section id="setup">
       <div class="card">
@@ -316,7 +316,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
     <!-- HOW TO -->
     <section id="howto">
       <div class="card" data-ih="howto"></div>
-      <p class="hint" style="text-align:center">Version 24 · 2 Dec 2026</p>
+      <p class="hint" style="text-align:center">Version 25 · 2 Dec 2026</p>
     </section>
   </main>
   <nav id="nav">
@@ -735,13 +735,16 @@ function tvOri(e){if(e.beta==null||e.gamma==null)return;TV.sensor=true;
   const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,v=[Math.cos(b)*Math.sin(g),-Math.sin(b),-Math.cos(b)*Math.cos(g)];
   TV.g=TV.g?TV.g.map((x,i)=>x*.6+v[i]*.4):v;const n=Math.hypot(...TV.g)||1,G=TV.g.map(x=>x/n);
   if(state!=='pouring'||!TV.g0){TV.g0=G;TV.psiT=0;return}
-  const g0=TV.g0,th=Math.acos(Math.max(-1,Math.min(1,G[0]*g0[0]+G[1]*g0[1]+G[2]*g0[2])));
-  const so=((screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0))*Math.PI/180;
-  const dx=G[0]-g0[0],dy=-(G[1]-g0[1]),rx=dx*Math.cos(so)+dy*Math.sin(so),ry=dy*Math.cos(so)-dx*Math.sin(so),m=Math.hypot(rx,ry);
-  if(m<.02){TV.psiT=0;return}
-  /* sideways tilt or tipping the top edge down pours; tipping the bottom edge down does not */
-  const ux=rx/m,uy=ry/m,f=Math.min(1,Math.abs(ux)+Math.max(0,-uy));if(Math.abs(ux)>.2)TV.sg=Math.sign(ux);
-  TV.psiT=-th*f*TV.sg}
+  const g0=TV.g0,so=((screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0))*Math.PI/180;
+  /* gravity as seen on the screen (x right, y down), turned with the screen if it rotated */
+  const pc=(x,y)=>{y=-y;return [x*Math.cos(so)+y*Math.sin(so),y*Math.cos(so)-x*Math.sin(so)]};
+  /* 1) held up: water follows how gravity turns across the screen (exactly like a real glass) */
+  const [ax,ay]=pc(G[0],G[1]),[bx,by]=pc(g0[0],g0[1]),m=Math.hypot(ax,ay),m0=Math.hypot(bx,by);
+  let dp=Math.atan2(ax,ay)-Math.atan2(bx,by);dp=Math.atan2(Math.sin(dp),Math.cos(dp));const psiP=-dp;
+  /* 2) lying flat: use how far it has tipped from the starting pose; tipping the bottom edge down does not pour */
+  const th=Math.acos(Math.max(-1,Math.min(1,G[0]*g0[0]+G[1]*g0[1]+G[2]*g0[2]))),[rx,ry]=pc(G[0]-g0[0],G[1]-g0[1]),mr=Math.hypot(rx,ry);
+  let psi3=0;if(mr>.02){const ux=rx/mr,uy=ry/mr,f=Math.min(1,Math.abs(ux)+Math.max(0,-uy));if(Math.abs(ux)>.2)TV.sg=Math.sign(ux);psi3=-th*f*TV.sg}
+  const w=Math.max(0,Math.min(1,(Math.min(m,m0)-.25)/.3));TV.psiT=w*psiP+(1-w)*psi3}
 async function tvListen(){if(TV.listening)return;TV.listening=true;
   try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission()}catch(e){}
   addEventListener('deviceorientation',tvOri)}
@@ -776,20 +779,23 @@ function tvFrame(now){if(S.style!=='tilt')return;const dt=Math.max(0,Math.min(.0
   let d=TV.psiT-TV.wa;d=Math.atan2(Math.sin(d),Math.cos(d));TV.wv+=(48*d-6.5*TV.wv)*dt;TV.wa+=TV.wv*dt;
   const cs=Math.cos(TV.wa),sn=Math.sin(TV.wa),P=G.GI.map(([X,Y])=>[X*cs+Y*sn,-X*sn+Y*cs]);
   const y0=TV.L>0?levelY(P,FULL*G.GA*TV.L):1e9,lip=P[0][1]>P[1][1]?P[0]:P[1],oth=lip===P[0]?P[1]:P[0],h=lip[1]-y0;
-  let q=0;if(run&&TV.L>0&&h>0)q=.09*G.wt*Math.pow(Math.min(h,G.gh*.5),1.5);
-  TV.L=Math.max(0,TV.L-q*dt/(FULL*G.GA));const qRef=.09*G.wt*Math.pow(G.gh*.08,1.5);TV.flowR=Math.min(1,q/qRef);
-  TV.y0=y0;TV.lip=lip;TV.oth=oth;TV.h=Math.max(0,h);TV.P=P;
+  /* the more it is tilted, the faster it pours (full glass empties in about 12 s when tipped right over);
+     water standing above the lower lip spills out at once, as it would from a real glass */
+  const ang=Math.abs(Math.atan2(Math.sin(TV.wa),Math.cos(TV.wa)))*180/Math.PI,tilt=Math.pow(Math.max(0,Math.min(1,(ang-8)/50)),1.2),Vf=FULL*G.GA,base=Vf/12;
+  let q=0;if(run&&TV.L>0){q=tilt*base;if(h>0)q+=.3*G.wt*Math.pow(Math.min(h,G.gh*.5),1.5)}
+  TV.L=Math.max(0,TV.L-q*dt/Vf);const qRef=base*.6;TV.flowR=Math.min(1,q/qRef);
+  TV.y0=y0;TV.lip=lip;TV.oth=oth;TV.h=h;TV.P=P;
   /* drops left clinging to the glass where the water has just been */
   const wet=(q>0?20*Math.min(1,TV.flowR+.3):0)+Math.min(30,Math.abs(TV.wv)*14);
   if(TV.L>0&&TV.drops.length<150&&Math.random()<wet*dt*2){for(let n=0;n<2;n++){const X=(Math.random()-.5)*G.W*1.4,Y=y0-2-Math.random()*Math.min(40,8+Math.abs(TV.wv)*30),sx=X*cs-Y*sn,sy=X*sn+Y*cs;
     if(inPoly(G.GI,sx,sy))TV.drops.push({x:sx,y:sy,r:.8+Math.random()*Math.random()*3.4,life:1})}}
   TV.drops=TV.drops.filter(p=>{p.life-=dt/(5+p.r*2);const sp=p.r>2.6?14*p.r*dt:0;p.x+=-sn*sp;p.y+=cs*sp;const ly=-p.x*sn+p.y*cs;return p.life>0&&ly<y0-1&&inPoly(G.GI,p.x,p.y)});
-  if(run){TV.el+=dt;A.setFlow(q>0?.25+.75*Math.min(1,Math.sqrt(q/qRef)):0);
+  if(run){TV.el+=dt;A.setFlow(q>0?.3+.7*Math.min(1,Math.sqrt(q/qRef)):0);
     const L=lines(),nL=L.length,k=Math.floor(TV.el/S.lineSec);
     if(k!==TV.k){TV.k=k;cur.round=Math.floor(k/nL)+1;hl(k%nL);const ln=L[k%nL],tt=ln.t!==undefined?ln.t:ln.pali,mm=ln.t!==undefined?ln.m:(S.lang==='th'?ln.th:ln.en);
       $('whChant').innerHTML=`<b>${esc(tt)}</b>${mm?`<i>${esc(mm)}</i>`:''}`}
     const info=fmtUp(TV.el)+' · '+Math.round(TV.L*100)+'%';$('timer').textContent=fmtUp(TV.el);$('status').textContent=(TV.sensor?t('tvHint'):t('tvNoSensor'))+' · '+Math.round(TV.L*100)+'%';
-    $('whInfo').textContent=info;$('whHint').textContent=TV.sensor?t('tvHint'):t('tvNoSensor')}
+    $('whInfo').textContent=info;$('whHint').textContent=q>0?t('pouring'):(TV.sensor?t('tvHint'):t('tvNoSensor'))}
   tvDraw(now/1000,dt);
   if(run&&TV.L<=.002){TV.L=0;finish()}
   TV.raf=requestAnimationFrame(tvFrame)}
@@ -834,6 +840,9 @@ function tvDraw(t,dt){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0)
     if(TV.bub.length<45&&Math.random()<.5)TV.bub.push({x:(Math.random()-.5)*Math.min(W,H)*1.2,y:yb-Math.random()*Math.max(20,(yb-y0)*.8),r:.8+Math.random()*3,v:18+Math.random()*45,w:Math.random()*6});
     c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;const lp=TV.lip;
     TV.bub=TV.bub.filter(b=>{b.y-=b.v*(dt||.016);b.x+=Math.sin(t*3+b.w)*.3+(lp?(lp[0]-b.x)*.004*TV.flowR:0);if(b.y<wv(b.x)+3)return false;c.beginPath();c.arc(b.x,b.y,b.r,0,6.283);c.stroke();return true});
+    /* current along the surface toward the lip while pouring */
+    if(TV.flowR>.02&&TV.lip&&TV.oth){const p=TV.lip,o=TV.oth;c.strokeStyle=`rgba(255,255,255,${(.18+.3*TV.flowR).toFixed(2)})`;c.lineWidth=2;c.lineCap='round';
+      for(let i=0;i<10;i++){const u=((t*(.35+.6*TV.flowR))+i/10)%1,X=o[0]+(p[0]-o[0])*u,Y=wv(X)+7+(i%3)*9,dir=Math.sign(p[0]-o[0])||1;c.beginPath();c.moveTo(X-dir*14,Y);c.lineTo(X+dir*6,Y);c.stroke()}}
     /* white water rushing over the lip */
     if(TV.flowR>.02&&lp){const r=8+26*TV.flowR,rg=c.createRadialGradient(lp[0],lp[1],0,lp[0],lp[1],r);rg.addColorStop(0,'rgba(255,255,255,.7)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.beginPath();c.arc(lp[0],lp[1],r,0,6.283);c.fill()}
     c.restore()}
@@ -841,6 +850,14 @@ function tvDraw(t,dt){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0)
   c.save();poly();c.clip();for(const p of TV.drops){const a=Math.min(1,p.life*1.4);c.globalAlpha=a;c.beginPath();c.ellipse(cx+p.x,cy+p.y,p.r,p.r*1.15,ps,0,6.283);c.fillStyle='rgba(170,220,255,.22)';c.fill();
     c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=.7;c.stroke();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(cx+p.x-p.r*.3,cy+p.y-p.r*.35,Math.max(.4,p.r*.28),0,6.283);c.fill()}c.globalAlpha=1;c.restore();
   drawGlass();
+  /* ---- water running along the low wall to the lip (when the level is below it) ---- */
+  if(TV.flowR>.01&&TV.lip&&TV.L>0&&TV.h<0&&TV.P){const P=TV.P,li=TV.lip===P[0]?0:1,bc=P[li===0?3:2],p=TV.lip,y0=TV.y0;
+    const k=(y0-p[1])/((bc[1]-p[1])||1);if(k>0&&k<1){const wx=p[0]+(bc[0]-p[0])*k,wy=y0,w=1.2+4*Math.pow(TV.flowR,.6);
+      c.save();c.beginPath();GI.forEach(([X,Y],i)=>i?c.lineTo(cx+X,cy+Y):c.moveTo(cx+X,cy+Y));c.closePath();c.clip();c.translate(cx,cy);c.rotate(ps);
+      const fg=c.createLinearGradient(wx,wy,p[0],p[1]);fg.addColorStop(0,'rgba(170,225,255,.9)');fg.addColorStop(1,'rgba(255,255,255,.95)');
+      c.lineCap='round';c.beginPath();c.moveTo(wx,wy);c.lineTo(p[0],p[1]);c.strokeStyle=fg;c.lineWidth=w*2.2;c.stroke();
+      c.setLineDash([6,10]);c.lineDashOffset=-t*120;c.beginPath();c.moveTo(wx,wy);c.lineTo(p[0],p[1]);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=Math.max(1,w*.5);c.stroke();c.setLineDash([]);
+      c.restore()}}
   /* ---- the stream leaving the lip: along the rim, then falling in an arc ---- */
   if(TV.flowR>.01&&TV.lip&&TV.L>0){const p=TV.lip,o=TV.oth,dx=p[0]-o[0],dy=p[1]-o[1],dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,g=1700,v0=Math.sqrt(2*g*Math.max(2,TV.h))*.55,w=1.5+10*Math.pow(TV.flowR,.6);
     c.save();c.translate(cx,cy);c.rotate(ps);const pts=[];for(let k=0;k<=40;k++){const s2=k*.035;pts.push([p[0]+ux*v0*s2,p[1]+uy*v0*s2+.5*g*s2*s2])}
