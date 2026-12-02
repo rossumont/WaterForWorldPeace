@@ -132,6 +132,18 @@ ol.how{padding-left:22px;margin:6px 0}ol.how li{margin:4px 0}
 .vc.on span::before{content:"✓ "}
 .more{margin-top:12px}.more summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 .begin{flex:none;width:100%;min-height:58px;font-size:19px;margin:4px 0 8px}
+.tilt{position:fixed;inset:0;z-index:40;background:#03183a;touch-action:none;user-select:none;-webkit-user-select:none}
+.tilt[hidden]{display:none}
+#tcv{position:absolute;inset:0;width:100%;height:100%}
+.tv-top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 16px 8px;text-align:center;pointer-events:none;text-shadow:0 1px 8px rgba(0,20,50,.7)}
+.tv-chant b{display:block;font:700 clamp(18px,5vw,24px)/1.3 "Charm","Sarabun",serif}
+.tv-chant i{display:block;font-style:normal;font-size:12px;opacity:.9}
+.tv-info{font-size:13px;opacity:.85;margin-top:4px;font-variant-numeric:tabular-nums}
+.tv-hint{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font-size:15px;text-shadow:0 1px 8px rgba(0,20,50,.8);pointer-events:none}
+.tv-bot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px max(12px,env(safe-area-inset-bottom))}
+.tv-bot .btn{min-height:50px}
+#tvHold{flex:1.4}
+.dim{opacity:.45}
 @media (prefers-reduced-motion:reduce){#glint{display:none}#stream .shim,.tw,.tw2{animation:none}}
 @media (max-height:700px){.scene{min-height:170px}.ln b{font-size:16px}.ln i{font-size:12px}.timer{font-size:38px}.chant{padding:6px 10px}}
 </style>
@@ -237,6 +249,11 @@ ol.how{padding-left:22px;margin:6px 0}ol.how li{margin:4px 0}
     <!-- SETUP (opens first) -->
     <section id="setup" class="on">
       <div class="card">
+        <h2 data-i="styleL">How to pour</h2>
+        <div class="chips" id="styleChips"></div>
+        <p class="hint" id="styleHint"></p>
+      </div>
+      <div class="card">
         <h2 data-i="vesselL">Pouring vessel</h2>
         <div class="vgrid" id="vesselChips"></div>
       </div>
@@ -281,12 +298,22 @@ ol.how{padding-left:22px;margin:6px 0}ol.how li{margin:4px 0}
     <button data-t="howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span data-i="tHow">How to use</span></button>
   </nav>
 </div>
+<div id="tilt" class="tilt" hidden>
+  <canvas id="tcv"></canvas>
+  <div class="tv-top"><div class="tv-chant" id="tvChant"></div><div class="tv-info"><span id="tvTime">0:00</span> · <span id="tvPct">100%</span></div></div>
+  <div class="tv-hint" id="tvHint"></div>
+  <div class="tv-bot">
+    <button class="btn sec" id="tvExit" data-i="tvExit">Exit</button>
+    <button class="btn gold" id="tvHold" data-i="tvHold" hidden>Hold to pour</button>
+    <button class="btn" id="tvFinish" data-i="finishB">Finish</button>
+  </div>
+</div>
 <div class="mask" id="mask"><div class="box"><h3 id="mT"></h3><div class="body" id="mB"></div><div class="rowb" id="mBtns"></div></div></div>
 <div id="toast"></div>
 
 <script>
 {
-const DEF={endSound:'bell',v:1,lang:'en',vessel:'brass',receiver:'cup',duration:60,lineSec:5,volume:80,dedication:''};
+const DEF={style:'screen',endSound:'cat',v:1,lang:'en',vessel:'brass',receiver:'cup',duration:60,lineSec:5,volume:80,dedication:''};
 const PRESETS=[30,60,120,180,300,600,0];
 
 /* ---------- Scene parts ---------- */
@@ -439,7 +466,7 @@ en:{title:'Water Dedication',subtitle:'Kruat Nam · sharing merit',ready:'Ready'
 backup:'Backup',restore:'Restore',tHome:'Pour',tChant:'Chant',tSet:'Choose',tHow:'How to use',round:'Round',
 chantTitle:'Dedication verse',chantHint:'Recite 3 times while slowly pouring water.',howPourTitle:'How to pour',
 howPour:'<ol class="how"><li>Hold the vessel with your right hand, left hand supporting.</li><li>Start pouring slowly when you begin the verse — a thin, steady stream.</li><li>Think of the people you want to share merit with.</li><li>When the monks begin “Yathā vārivahā…”, or when your time ends, pour out the rest.</li><li>Afterwards, pour the water onto the ground or at the base of a tree.</li></ol>',
-setPour:'Pouring',duration:'Pouring time',vesselL:'Pouring vessel',receiverL:'Water falls onto',v_bottle:'Clear water bottle',v_glass:'Clear glass',v_crystal:'Crystal glass',v_silver:'Silver vase',v_brass:'Brass vase',r_tree:'Tree base',r_garden:'Garden pot',r_soil:'Soil',r_flowers:'Flower bed',r_through:'Through the screen',r_dry:'Dry ground',r_cup:'Brass footed bowl',r_bowl:'Ceramic bowl',r_crystal:'Crystal bowl',min:'min',sec:'sec',durHint:'From 10 seconds to 30 minutes — or choose No timer and press Finish when you are done.',noTimer:'No timer',finishB:'Finish',endL:'Closing sound',endHint:'Tap to hear it. Plays when the pouring finishes.',e_bell:'Bell',e_cat:'Cat meow',e_none:'None',lineSec:'Chant speed (seconds per line)',volume:'Water sound volume',test:'Test sound (3 s)',bell:'Ring a bell when finished',
+setPour:'Pouring',duration:'Pouring time',vesselL:'Pouring vessel',receiverL:'Water falls onto',v_bottle:'Clear water bottle',v_glass:'Clear glass',v_crystal:'Crystal glass',v_silver:'Silver vase',v_brass:'Brass vase',r_tree:'Tree base',r_garden:'Garden pot',r_soil:'Soil',r_flowers:'Flower bed',r_through:'Through the screen',r_dry:'Dry ground',r_cup:'Brass footed bowl',r_bowl:'Ceramic bowl',r_crystal:'Crystal bowl',min:'min',sec:'sec',durHint:'From 10 seconds to 30 minutes — or choose No timer and press Finish when you are done.',noTimer:'No timer',finishB:'Finish',styleL:'How to pour',st_screen:'Vessel on screen',st_tilt:'Tilt the phone',stHint_screen:'Choose a vessel and where the water falls below.',stHint_tilt:'A full glass of water fills the screen. Tilt your phone like pouring from a jug and the water slowly drains. Tilt it sideways (roll left or right) or forward; it also works with the screen turned sideways.',tvHint:'Tilt your phone to pour the water',tvNoSensor:'No tilt sensor here — press and hold the gold button to pour',tvHold:'Hold to pour',tvExit:'Exit',tvDone:'Finished — merit shared',tvAgain:'Fill again',endL:'Closing sound',endHint:'Tap to hear it. Plays when the pouring finishes.',e_bell:'Bell',e_cat:'Cat meow',e_none:'None',lineSec:'Chant speed (seconds per line)',volume:'Water sound volume',test:'Test sound (3 s)',bell:'Ring a bell when finished',
 dedTitle:'Dedication (optional)',dedHint:'Who are you sharing merit with? This text shows above the chant while pouring.',dedPh:'e.g. To my parents, ancestors and all beings',langTitle:'Language',reset:'Reset settings to default',
 durInfo:'Time: ',sessInfo:'Completed: ',times:' ×',never:'Never backed up — tap Backup to save your settings',lastBk:'Last backup: ',daysAgo:' days ago',
 ok:'OK',cancel:'Cancel',resetQ:'Reset all settings?',resetB:'Pouring time, chant speed, volume, bell and dedication text will go back to default. Your completed count stays.',resetDo:'Reset',
@@ -448,6 +475,7 @@ rsSum:(d)=>`Backup date: ${d.date}\nPouring time: ${d.dur}\nCompleted: ${d.sess}
 howto:`<h2>How to use</h2>
 <p>Every pouring stands on its own; only an edited chant is kept on this device. Each time you open the app you start on the Choose page.</p>
 <h3>1. Choose page (gear)</h3><ol class="how">
+<li><b>How to pour</b> — <b>Vessel on screen</b> (pictures below) or <b>Tilt the phone</b>: a full glass of water fills the screen; tilt the phone and the water pours over the rim and drains. Without a tilt sensor (e.g. a computer), press and hold the gold button. On iPhone, allow “Motion & Orientation” when asked. The pouring time sets how fast it drains (No timer = about 40 seconds at full tilt). Press <b>Finish</b> any time, <b>Exit</b> to go back.</li>
 <li><b>Pouring vessel</b> — tap a picture: clear water bottle, clear glass, crystal glass, silver or brass vase. The one with ✓ and a white frame is selected.</li>
 <li><b>Water falls onto</b> — tree base, garden pot, flower bed, soil, through the screen (water flows down out of the app), dry ground, brass footed bowl, ceramic bowl or crystal bowl. The water sound changes to match.</li>
 <li><b>Pouring time</b> — tap a preset or type minutes and seconds. <b>No timer</b>: the clock counts up and you press <b>Finish</b> when you are done.</li>
@@ -467,7 +495,7 @@ th:{title:'กรวดน้ำ',subtitle:'อุทิศส่วนกุศ
 backup:'สำรองข้อมูล',restore:'กู้คืน',tHome:'กรวดน้ำ',tChant:'บทสวด',tSet:'เลือก',tHow:'วิธีใช้',round:'รอบที่',
 chantTitle:'บทกรวดน้ำ',chantHint:'สวด 3 จบ พร้อมรินน้ำช้าๆ',howPourTitle:'วิธีกรวดน้ำ',
 howPour:'<ol class="how"><li>มือขวาจับภาชนะ มือซ้ายประคอง</li><li>เริ่มรินน้ำช้าๆ พร้อมเริ่มสวด ให้น้ำไหลเป็นสายเล็กๆ ไม่ขาดสาย</li><li>ตั้งจิตนึกถึงผู้ที่ต้องการอุทิศส่วนกุศลให้</li><li>เมื่อพระเริ่ม “ยะถา วาริวะหา…” หรือหมดเวลา ให้รินน้ำที่เหลือจนหมด</li><li>เสร็จแล้วนำน้ำไปเทลงดิน หรือโคนต้นไม้</li></ol>',
-setPour:'การกรวดน้ำ',duration:'เวลาในการกรวด',vesselL:'ภาชนะกรวดน้ำ',receiverL:'ที่รับน้ำ',v_bottle:'ขวดน้ำใส',v_glass:'แก้วน้ำใส',v_crystal:'แก้วคริสตัล',v_silver:'เต้าเงิน',v_brass:'เต้าทองเหลือง',r_tree:'โคนต้นไม้',r_garden:'กระถางในสวน',r_soil:'พื้นดิน',r_flowers:'แปลงดอกไม้',r_through:'ทะลุลงด้านล่าง',r_dry:'พื้นดินแห้งแล้ง',r_cup:'ขันทองเหลือง',r_bowl:'ชามกระเบื้อง',r_crystal:'ชามคริสตัล',min:'นาที',sec:'วินาที',durHint:'ตั้งได้ 10 วินาที ถึง 30 นาที หรือเลือก “ไม่จับเวลา” แล้วกด “เสร็จ” เมื่อกรวดเสร็จ',noTimer:'ไม่จับเวลา',finishB:'เสร็จ',endL:'เสียงปิดท้าย',endHint:'แตะเพื่อฟังตัวอย่าง เสียงนี้จะดังเมื่อกรวดน้ำเสร็จ',e_bell:'ระฆัง',e_cat:'แมวเหมียว',e_none:'ไม่มี',lineSec:'ความเร็วบทสวด (วินาทีต่อบรรทัด)',volume:'ความดังเสียงน้ำ',test:'ทดลองฟังเสียง (3 วินาที)',bell:'ตีระฆังเมื่อครบเวลา',
+setPour:'การกรวดน้ำ',duration:'เวลาในการกรวด',vesselL:'ภาชนะกรวดน้ำ',receiverL:'ที่รับน้ำ',v_bottle:'ขวดน้ำใส',v_glass:'แก้วน้ำใส',v_crystal:'แก้วคริสตัล',v_silver:'เต้าเงิน',v_brass:'เต้าทองเหลือง',r_tree:'โคนต้นไม้',r_garden:'กระถางในสวน',r_soil:'พื้นดิน',r_flowers:'แปลงดอกไม้',r_through:'ทะลุลงด้านล่าง',r_dry:'พื้นดินแห้งแล้ง',r_cup:'ขันทองเหลือง',r_bowl:'ชามกระเบื้อง',r_crystal:'ชามคริสตัล',min:'นาที',sec:'วินาที',durHint:'ตั้งได้ 10 วินาที ถึง 30 นาที หรือเลือก “ไม่จับเวลา” แล้วกด “เสร็จ” เมื่อกรวดเสร็จ',noTimer:'ไม่จับเวลา',finishB:'เสร็จ',styleL:'วิธีกรวด',st_screen:'ภาชนะบนจอ',st_tilt:'เอียงมือถือเท',stHint_screen:'เลือกภาชนะและที่รับน้ำด้านล่าง',stHint_tilt:'จะมีแก้วน้ำเต็มแก้วขึ้นมาเต็มจอ เอียงมือถือเหมือนรินน้ำจากเต้า น้ำจะค่อยๆ ลดลง ตะแคงซ้าย ตะแคงขวา หรือคว่ำไปข้างหน้าก็ได้ หมุนจอเป็นแนวนอนก็ใช้ได้',tvHint:'เอียงมือถือเพื่อรินน้ำ',tvNoSensor:'เครื่องนี้ไม่มีตัววัดการเอียง — กดค้างปุ่มสีทองเพื่อริน',tvHold:'กดค้างเพื่อริน',tvExit:'ออก',tvDone:'กรวดน้ำเสร็จแล้ว',tvAgain:'เติมน้ำใหม่',endL:'เสียงปิดท้าย',endHint:'แตะเพื่อฟังตัวอย่าง เสียงนี้จะดังเมื่อกรวดน้ำเสร็จ',e_bell:'ระฆัง',e_cat:'แมวเหมียว',e_none:'ไม่มี',lineSec:'ความเร็วบทสวด (วินาทีต่อบรรทัด)',volume:'ความดังเสียงน้ำ',test:'ทดลองฟังเสียง (3 วินาที)',bell:'ตีระฆังเมื่อครบเวลา',
 dedTitle:'คำอุทิศ (ไม่บังคับ)',dedHint:'อุทิศให้ใคร พิมพ์ไว้ได้ ข้อความนี้จะขึ้นเหนือบทสวดระหว่างกรวดน้ำ',dedPh:'เช่น ขออุทิศแด่บิดามารดา บรรพบุรุษ และสรรพสัตว์ทั้งหลาย',langTitle:'ภาษา',reset:'คืนค่าตั้งค่าเริ่มต้น',
 durInfo:'เวลา: ',sessInfo:'กรวดแล้ว: ',times:' ครั้ง',never:'ยังไม่เคยสำรองข้อมูล — กด “สำรองข้อมูล” เพื่อเก็บค่าตั้งค่า',lastBk:'สำรองล่าสุดเมื่อ ',daysAgo:' วันที่แล้ว',
 ok:'ตกลง',cancel:'ยกเลิก',resetQ:'คืนค่าตั้งค่าทั้งหมด?',resetB:'เวลากรวด ความเร็วบทสวด ความดัง ระฆัง และคำอุทิศ จะกลับเป็นค่าเริ่มต้น จำนวนครั้งที่กรวดแล้วยังอยู่ครบ',resetDo:'คืนค่า',
@@ -476,6 +504,7 @@ rsSum:(d)=>`วันที่สำรอง: ${d.date}\nเวลากรว�
 howto:`<h2>วิธีใช้</h2>
 <p>กรวดครั้งไหนก็จบในครั้งนั้น แอปเก็บไว้เฉพาะบทสวดที่แก้ไขเอง (ในเครื่องนี้) เปิดแอปทุกครั้งจะเริ่มที่หน้า “เลือก”</p>
 <h3>1. หน้าเลือก (รูปเฟือง)</h3><ol class="how">
+<li><b>วิธีกรวด</b> — <b>ภาชนะบนจอ</b> (เลือกรูปด้านล่าง) หรือ <b>เอียงมือถือเท</b>: มีแก้วน้ำเต็มแก้วเต็มจอ เอียงมือถือแล้วน้ำจะรินออกทางขอบแก้วและค่อยๆ ลดลง ถ้าเครื่องไม่มีตัววัดการเอียง (เช่น คอมพิวเตอร์) ให้กดค้างปุ่มสีทอง บน iPhone ให้กด “อนุญาต” เมื่อถามเรื่องการเคลื่อนไหวและการวางแนว เวลาในการกรวดกำหนดความเร็วที่น้ำลด (ไม่จับเวลา = ประมาณ 40 วินาทีเมื่อเอียงสุด) กด <b>เสร็จ</b> ได้ทุกเมื่อ กด <b>ออก</b> เพื่อกลับ</li>
 <li><b>ภาชนะกรวดน้ำ</b> — แตะรูป: ขวดน้ำใส แก้วน้ำใส แก้วคริสตัล เต้าเงิน เต้าทองเหลือง อันที่มี ✓ และกรอบขาวคืออันที่เลือก</li>
 <li><b>ที่รับน้ำ</b> — โคนต้นไม้ กระถางในสวน แปลงดอกไม้ พื้นดิน ทะลุลงด้านล่าง (น้ำไหลลงพ้นจอ) พื้นดินแห้งแล้ง ขันทองเหลือง ชามกระเบื้อง ชามคริสตัล เสียงน้ำเปลี่ยนตามที่รับน้ำ</li>
 <li><b>เวลาในการกรวด</b> — แตะปุ่มเวลาสำเร็จรูป หรือพิมพ์นาที/วินาทีเอง <b>ไม่จับเวลา</b>: นาฬิกานับเดินหน้า กรวดเสร็จเมื่อไรให้กดปุ่ม <b>เสร็จ</b></li>
@@ -537,7 +566,9 @@ const A={ctx:null,master:null,buf:null,cur:null,
   const c=this.ctx=new AC();this.master=c.createGain();this.master.gain.value=0;this.master.connect(c.destination);
   const len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let p=0;
   for(let i=0;i<len;i++){const w=Math.random()*2-1;p=.97*p+.03*w;d[i]=w*.6+p*3}this.buf=b;return true},
- lvl(){return (S.volume/100)*.9*SOUND[S.receiver].vol},
+ flow:1,
+ lvl(){return (S.volume/100)*.9*SOUND[S.receiver].vol*this.flow},
+ setFlow(f){if(Math.abs(f-this.flow)<.03)return;this.flow=f;this.setVol()},
  loadWater(){if(this.wbufP)return this.wbufP;const bin=atob(WATER_MP3),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
   this.wbufP=new Promise((res,rej)=>{const p=this.ctx.decodeAudioData(u.buffer,res,rej);if(p&&p.catch)p.catch(rej)}).then(b=>{const d=b.getChannelData(0);let a=0,e=d.length-1;
    while(a<d.length&&Math.abs(d[a])<1e-3)a++;while(e>a&&Math.abs(d[e])<1e-3)e--;this.ls=a/b.sampleRate;this.le=(e+1)/b.sampleRate;return b});return this.wbufP},
@@ -586,7 +617,7 @@ function updWater(ang){const I=INNER[S.vessel];if(!I)return;if(ang===undefined){
   document.querySelectorAll('#svg .wrect').forEach(e=>e.setAttribute('y',yS.toFixed(2)));
   const su=document.querySelector('#svg .wsurf');if(su)su.setAttribute('y',(yS-.3).toFixed(2))}
 function tiltGo(to){tiltTo=to;if(!tiltRaf){tLast=performance.now();tiltRaf=requestAnimationFrame(tStep)}}
-function tStep(now){const dt=(now-tLast)/1200;tLast=now;const d=tiltTo-tilt;
+function tStep(now){const dt=Math.max(0,(now-tLast)/1200);tLast=now;const d=tiltTo-tilt;
   if(Math.abs(d)<=dt){setTilt(tiltTo);tiltRaf=0;return}setTilt(tilt+Math.sign(d)*dt);tiltRaf=requestAnimationFrame(tStep)}
 function setLevel(p){curP=p;updWater();const r=RECEIVERS[S.receiver],w=r.w;
   document.querySelectorAll('#svg .vw').forEach(e=>e.setAttribute('opacity',(.5*(1-p*.9)).toFixed(3)));
@@ -604,7 +635,7 @@ function start(){
   A.start();tiltGo(1);lockOn();setStatus();setButtons();loop();
 }
 function pause(){elapsed+=(performance.now()-t0)/1000;state='paused';cancelAnimationFrame(raf);A.stop(.6);body.classList.add('paused');lockOff();setStatus();setButtons()}
-function stop(){cancelAnimationFrame(raf);A.stop(.8);tiltGo(0);if(state==='pouring'||state==='paused')A.endSound();state='idle';elapsed=0;body.classList.remove('pouring','paused','done');lockOff();setLevel(0);hl(-1);refreshHome()}
+function stop(){cancelAnimationFrame(raf);A.stop(.8);tiltGo(0);if(state==='pouring'||state==='paused')A.endSound();state='idle';elapsed=0;body.classList.remove('pouring','paused','done');lockOff();hl(-1);refreshHome()}  /* keep the water level where it was stopped */
 function finish(manual){cancelAnimationFrame(raf);A.stop(manual?.8:2);tiltGo(0);state='done';if(manual)A.endSound();else setTimeout(()=>A.endSound(),900);
   body.classList.remove('pouring','paused');body.classList.add('done');setLevel(1);hl(-1);
   if(S.duration)$('timer').textContent='0:00';else $('timer').textContent=fmtUp(elapsed);lockOff();refreshHome()}
@@ -632,6 +663,8 @@ function fillSettings(){
   $('presets').innerHTML=PRESETS.map(s=>`<button class="chip${S.duration===s?' on':''}" data-s="${s}">${fmtDur(s)}</button>`).join('');
   $('vesselChips').innerHTML=Object.keys(VESSELS).map(k=>{const v=VESSELS[k];return `<button class="vc${S.vessel===k?' on':''}" data-v="${k}" aria-pressed="${S.vessel===k}"><svg viewBox="${v.vb}"><g class="vsl" style="transform-origin:${v.o};--r0:${v.r0}deg;--r1:${v.r1}deg">${v.svg}</g></svg><span>${t('v_'+k)}</span></button>`}).join('');
   $('recvChips').innerHTML=Object.keys(RECEIVERS).map(k=>{const r=RECEIVERS[k];return `<button class="vc${S.receiver===k?' on':''}" data-r="${k}" aria-pressed="${S.receiver===k}"><svg viewBox="0 250 300 104">${r.mini||((typeof r.back==='function'?r.back('p'+k):r.back)+r.front)}</svg><span>${t('r_'+k)}</span></button>`}).join('');
+  $('styleChips').innerHTML=['screen','tilt'].map(k=>`<button class="chip${S.style===k?' on':''}" data-st="${k}">${t('st_'+k)}</button>`).join('');$('styleHint').textContent=t('stHint_'+S.style);
+  ['vesselChips','recvChips'].forEach(id=>$(id).closest('.card').classList.toggle('dim',S.style==='tilt'));
   $('endChips').innerHTML=['bell','cat','none'].map(k=>`<button class="chip${S.endSound===k?' on':''}" data-e="${k}">${t('e_'+k)}</button>`).join('');
   $('dMin').value=Math.floor(S.duration/60);$('dSec').value=S.duration%60;
   $('lineSec').value=S.lineSec;$('lineSecV').textContent=S.lineSec+'s';
@@ -642,6 +675,7 @@ function setDur(s){s=Math.round(s)||0;S.duration=s<=0?0:clamp(s,10,1800);save();
 $('vesselChips').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vessel=b.dataset.v;save();fillSettings();renderScene()});
 $('recvChips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.receiver=b.dataset.r;save();fillSettings();renderScene();if(A.cur){A.stop(.3);setTimeout(()=>{if(state==='pouring')A.start()},350)}});
 $('endChips').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.endSound=b.dataset.e;fillSettings();A.endSound()});
+$('styleChips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;S.style=b.dataset.st;fillSettings()});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setDur(+b.dataset.s)});
 ['dMin','dSec'].forEach(id=>$(id).addEventListener('change',()=>setDur((+$('dMin').value||0)*60+(+$('dSec').value||0))));
 $('lineSec').addEventListener('input',e=>{S.lineSec=+e.target.value;$('lineSecV').textContent=S.lineSec+'s';save()});
@@ -661,10 +695,88 @@ $('chantEd').addEventListener('input',e=>{e.target.dataset.dirty='1'});
 $('edSave').onclick=()=>{const L=$('chantEd').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40).map(x=>{const k=x.indexOf('|');return k<0?{t:x.slice(0,200),m:''}:{t:x.slice(0,k).trim().slice(0,200),m:x.slice(k+1).trim().slice(0,200)}}).filter(l=>l.t);
   if(!L.length){toast(t('edEmpty'));return}CUSTOM=L;try{localStorage.setItem(CKEY,JSON.stringify(L))}catch(e){}delete $('chantEd').dataset.dirty;renderChant();renderFull();hl(-1);toast(t('edSaved'))};
 $('edReset').onclick=()=>modal(t('edResetQ'),t('edResetB'),[{label:t('edResetDo'),cls:'gold',fn:()=>{CUSTOM=null;try{localStorage.removeItem(CKEY)}catch(e){}delete $('chantEd').dataset.dirty;renderChant();renderFull();hl(-1)}},{label:t('cancel'),cls:'sec'}]);
-$('beginBtn').onclick=()=>{if(state==='pouring'||state==='paused')stop();state='idle';go('home');start()};
+$('beginBtn').onclick=()=>{if(S.style==='tilt'){if(state==='pouring'||state==='paused')stop();tvOpen();return}if(state==='pouring'||state==='paused')stop();state='idle';go('home');start()};
 const fsOK=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
 if(!fsOK)$('fsBtn').style.display='none';
 $('fsBtn').onclick=()=>{try{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);p&&p.catch&&p.catch(()=>{})}}catch(e){}};
+/* ---------- Tilt-to-pour (full-screen water, like a beer app) ---------- */
+const TV={on:false,L:1,psi:0,psiT:0,vel:0,raf:0,last:0,el:0,sensor:false,hold:false,done:false,bub:[],W:0,H:0,d:1};
+const FULL=.85,tc=$('tcv'),tx=tc.getContext('2d');
+function tvSize(){TV.d=Math.min(2,devicePixelRatio||1);TV.W=innerWidth;TV.H=innerHeight;tc.width=TV.W*TV.d;tc.height=TV.H*TV.d}
+function tvOri(e){if(e.beta==null||e.gamma==null)return;TV.sensor=true;$('tvHold').hidden=true;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,gx=Math.cos(b)*Math.sin(g),gy=Math.sin(b);
+  if(Math.hypot(gx,gy)<.22)return;
+  /* screen turned sideways (landscape): turn the reading with it */
+  let so=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);
+  TV.psiT=-(Math.atan2(gx,gy)+so*Math.PI/180)}
+async function tvOpen(){
+  let ok=true;try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')ok=(await DeviceOrientationEvent.requestPermission())==='granted'}catch(e){ok=false}
+  addEventListener('deviceorientation',tvOri);
+  TV.on=true;TV.sensor=false;TV.L=1;TV.el=0;TV.done=false;TV.psi=TV.psiT=0;TV.bub=[];
+  $('tilt').hidden=false;tvSize();$('tvHint').textContent=t('tvHint');$('tvFinish').textContent=t('finishB');$('tvHold').hidden=true;
+  setTimeout(()=>{if(TV.on&&!TV.sensor){$('tvHold').hidden=false;$('tvHint').textContent=t('tvNoSensor')}},1500);
+  A.flow=0;A.start();lockOn();TV.last=performance.now();cancelAnimationFrame(TV.raf);TV.raf=requestAnimationFrame(tvFrame)}
+function tvClose(){TV.on=false;cancelAnimationFrame(TV.raf);removeEventListener('deviceorientation',tvOri);A.stop(.5);setTimeout(()=>{A.flow=1},600);$('tilt').hidden=true;lockOff()}
+function tvFinish(){if(TV.done)return;TV.done=true;A.setFlow(0);A.stop(.6);A.endSound();$('tvHint').textContent=t('tvDone');$('tvFinish').textContent=t('tvAgain');lockOff()}
+function tvAgain(){TV.done=false;TV.L=1;TV.el=0;$('tvFinish').textContent=t('finishB');$('tvHint').textContent=TV.sensor?t('tvHint'):t('tvNoSensor');A.flow=0;A.start();lockOn()}
+function clipArea(P,y0){const out=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a[1]>=y0,ib=b[1]>=y0;
+  if(ia)out.push(a);if(ia!==ib){const k=(y0-a[1])/(b[1]-a[1]);out.push([a[0]+k*(b[0]-a[0]),y0])}}
+  let A2=0;for(let i=0;i<out.length;i++){const a=out[i],b=out[(i+1)%out.length];A2+=a[0]*b[1]-b[0]*a[1]}return Math.abs(A2)/2}
+function tvFrame(now){if(!TV.on)return;const dt=Math.max(0,Math.min(.05,(now-TV.last)/1000));TV.last=now;
+  if(!TV.sensor)TV.psiT=TV.hold?Math.min(TV.psiT+dt*2.4,1.95):Math.max(0,TV.psiT-dt*2.4);
+  let d=TV.psiT-TV.psi;d=Math.atan2(Math.sin(d),Math.cos(d));const step=d*Math.min(1,dt*7);TV.psi+=step;TV.vel=TV.vel*.9+Math.abs(step)/Math.max(dt,.001)*.1;
+  const a=Math.abs(Math.atan2(Math.sin(TV.psi),Math.cos(TV.psi)))*180/Math.PI,r=TV.done||TV.L<=0?0:Math.max(0,Math.min(1,(a-35)/65));
+  TV.flowR=r;if(!TV.done){TV.L=Math.max(0,TV.L-r*dt/(S.duration||40));TV.el+=dt;A.setFlow(r>0?.3+.7*r:0)}
+  const L=lines(),k=Math.floor(TV.el/S.lineSec)%L.length,ln=L[k];
+  const tt=ln.t!==undefined?ln.t:ln.pali,mm=ln.t!==undefined?ln.m:(S.lang==='th'?ln.th:ln.en);
+  if(TV.k!==k||TV.lang!==S.lang){TV.k=k;TV.lang=S.lang;$('tvChant').innerHTML=`<b>${esc(tt)}</b>${mm?`<i>${esc(mm)}</i>`:''}`}
+  $('tvTime').textContent=fmtUp(TV.el);$('tvPct').textContent=Math.round(TV.L*100)+'%';
+  tvDraw(now/1000);if(TV.L<=0&&!TV.done)tvFinish();TV.raf=requestAnimationFrame(tvFrame)}
+function tvDraw(t){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0);
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#03183a');bg.addColorStop(1,'#0a2f62');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  /* the glass (screen coordinates, centred) */
+  const cx=W/2,cy=H/2,top=Math.max(96,H*.17),bot=H-Math.max(118,H*.15),gh=bot-top,wt=Math.min(W*.42,gh*.44),wb=wt*.78,th=Math.max(7,wt*.05),base=Math.max(18,gh*.07);
+  const GI=[[-wt+th,top+3],[wt-th,top+3],[wb-th,bot-base],[-wb+th,bot-base]].map(([X,Y])=>[X,Y-cy]),GA=clipArea(GI,-1e9);
+  const ps=TV.psi,cs=Math.cos(ps),sn=Math.sin(ps);
+  const glassPath=()=>{c.beginPath();c.moveTo(cx-wt,top);c.lineTo(cx+wt,top);c.lineTo(cx+wb,bot-8);c.quadraticCurveTo(cx+wb,bot,cx+wb-10,bot);c.lineTo(cx-wb+10,bot);c.quadraticCurveTo(cx-wb,bot,cx-wb,bot-8);c.closePath()};
+  /* glass back */
+  glassPath();c.fillStyle='rgba(200,230,255,.07)';c.fill();
+  const drawGlass=()=>{glassPath();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.stroke();
+    c.beginPath();c.moveTo(cx-wt+th,top+3);c.lineTo(cx-wb+th,bot-base);c.lineTo(cx+wb-th,bot-base);c.lineTo(cx+wt-th,top+3);c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;c.stroke();
+    const bg2=c.createLinearGradient(0,bot-base,0,bot);bg2.addColorStop(0,'rgba(255,255,255,.18)');bg2.addColorStop(1,'rgba(255,255,255,.42)');
+    c.beginPath();c.moveTo(cx-wb+th*.4,bot-base);c.lineTo(cx+wb-th*.4,bot-base);c.lineTo(cx+wb-2,bot-6);c.lineTo(cx-wb+2,bot-6);c.closePath();c.fillStyle=bg2;c.fill();
+    c.beginPath();c.ellipse(cx,top,wt,Math.max(6,wt*.07),0,0,6.283);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.6;c.stroke();
+    const hl=c.createLinearGradient(cx-wt,0,cx-wt+wt*.35,0);hl.addColorStop(0,'rgba(255,255,255,.0)');hl.addColorStop(.35,'rgba(255,255,255,.28)');hl.addColorStop(1,'rgba(255,255,255,0)');
+    c.beginPath();c.moveTo(cx-wt+th*1.6,top+14);c.lineTo(cx-wt+wt*.3,top+14);c.lineTo(cx-wb+wb*.3,bot-base-10);c.lineTo(cx-wb+th*1.6,bot-base-10);c.closePath();c.fillStyle=hl;c.fill();
+    c.beginPath();c.moveTo(cx+wt-th*2.6,top+20);c.lineTo(cx+wb-th*2.6,bot-base-30);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.lineCap='round';c.stroke();
+    for(let i=0;i<4;i++){const a2=Math.max(0,Math.sin(t*1.6+i*2.1));if(a2<.35)continue;const X=cx+(i%2?wt*.6:-wt*.8)+i*6,Y=i<2?top+2:bot-base*.5;c.globalAlpha=a2;c.strokeStyle='#fff';c.lineWidth=1;c.beginPath();c.moveTo(X-9*a2,Y);c.lineTo(X+9*a2,Y);c.moveTo(X,Y-7*a2);c.lineTo(X,Y+7*a2);c.stroke();c.globalAlpha=1}};
+  if(TV.L<=0){drawGlass();return}
+  const P=GI.map(([X,Y])=>[X*cs+Y*sn,-X*sn+Y*cs]);
+  let lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));const target=FULL*TV.L*GA;
+  for(let i=0;i<30;i++){const m=(lo+hi)/2;if(clipArea(P,m)>target)lo=m;else hi=m}
+  const y0=(lo+hi)/2,D=Math.hypot(W,H),amp=3+Math.min(16,TV.vel*14),wv=X=>y0+amp*Math.sin(X*.018+t*2.2)+amp*.5*Math.sin(X*.041-t*3.1);
+  c.save();c.beginPath();GI.forEach(([X,Y],i)=>i?c.lineTo(cx+X,cy+Y):c.moveTo(cx+X,cy+Y));c.closePath();c.clip();c.translate(cx,cy);c.rotate(ps);
+  const g=c.createLinearGradient(0,y0,0,y0+D);g.addColorStop(0,'#8fd6ff');g.addColorStop(.12,'#3c9be6');g.addColorStop(.6,'#0f5fb0');g.addColorStop(1,'#073a78');
+  c.beginPath();c.moveTo(-D,D);for(let X=-D;X<=D;X+=10)c.lineTo(X,wv(X));c.lineTo(D,D);c.closePath();c.fillStyle=g;c.fill();
+  c.beginPath();for(let X=-D;X<=D;X+=10)X===-D?c.moveTo(X,wv(X)):c.lineTo(X,wv(X));c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2.2;c.stroke();
+  /* light rays and glints in the water */
+  c.globalAlpha=.08;c.fillStyle='#fff';for(let i=0;i<5;i++){const x0=-D/2+i*D/4+Math.sin(t*.4+i)*30;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+40,y0);c.lineTo(x0+120,y0+D);c.lineTo(x0+60,y0+D);c.fill()}c.globalAlpha=1;
+  for(let i=0;i<14;i++){const X=-D/2+((i*97.3)%D),a2=Math.max(0,Math.sin(t*2+i*1.7));if(a2<.3)continue;const Y=wv(X)+2;c.globalAlpha=a2;c.fillStyle='#fff';c.beginPath();c.arc(X,Y,1.2+a2*1.6,0,6.283);c.fill();
+    c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=.8;c.beginPath();c.moveTo(X-6*a2,Y);c.lineTo(X+6*a2,Y);c.moveTo(X,Y-5*a2);c.lineTo(X,Y+5*a2);c.stroke()}c.globalAlpha=1;
+  /* bubbles rise toward the surface */
+  if(TV.bub.length<40&&Math.random()<.5)TV.bub.push({x:(Math.random()-.5)*Math.min(W,H)*1.2,y:y0+D*.9*Math.random()+40,r:1+Math.random()*3.2,v:20+Math.random()*50,w:Math.random()*6});
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;
+  TV.bub=TV.bub.filter(b=>{b.y-=b.v*.016;b.x+=Math.sin(t*3+b.w)*.3;if(b.y<wv(b.x)+3)return false;c.beginPath();c.arc(b.x,b.y,b.r,0,6.283);c.stroke();return true});
+  c.restore();drawGlass();
+  /* water pouring out over the lower rim */
+  if(TV.flowR>.02){const rim=[GI[0],GI[1]].map(([X,Y])=>[X*cs+Y*sn,-X*sn+Y*cs]),p=rim[0][1]>rim[1][1]?rim[0]:rim[1],w=3+TV.flowR*8;
+    c.save();c.translate(cx,cy);c.rotate(ps);const sg=c.createLinearGradient(p[0]-w,0,p[0]+w,0);sg.addColorStop(0,'rgba(150,215,255,.9)');sg.addColorStop(.5,'#fff');sg.addColorStop(1,'rgba(120,200,255,.9)');
+    c.beginPath();c.moveTo(p[0]-w/2,p[1]);c.quadraticCurveTo(p[0]+w*.8,p[1]+30,p[0]+w*.6,p[1]+60);c.lineTo(p[0]+w*.6,D);c.lineTo(p[0]-w*.2,D);c.lineTo(p[0]-w*.2,p[1]+60);c.quadraticCurveTo(p[0]-w*.4,p[1]+30,p[0]-w/2,p[1]);c.fillStyle=sg;c.fill();
+    for(let i=0;i<5;i++){const yy=p[1]+((t*420+i*90)%(D));c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(p[0]+w*.2,yy,1.6,0,6.283);c.fill()}c.restore()}}
+$('tvExit').onclick=tvClose;$('tvFinish').onclick=()=>{TV.done?tvAgain():tvFinish()};
+const hold=v=>e=>{e.preventDefault();TV.hold=v};['pointerdown'].forEach(n=>$('tvHold').addEventListener(n,hold(true)));['pointerup','pointerleave','pointercancel'].forEach(n=>$('tvHold').addEventListener(n,hold(false)));
+addEventListener('resize',()=>{if(TV.on)tvSize()});
+
 /* sparkling water glints in the background */
 const cv=$('glint'),gx=cv.getContext('2d');let GL=[],gw=0,gh=0;
 const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
