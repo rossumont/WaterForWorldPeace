@@ -174,6 +174,8 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
 .tip svg{grid-row:1/4;width:54px;height:66px}.tip b{font-size:16.5px;color:#ffe49a}.tip .tiphow{font-size:13px;color:#cfe3ff}
 .landwarn{display:none}
 @media (orientation:landscape) and (pointer:coarse){body.tiltstyle .landwarn{display:block;position:fixed;left:64px;right:124px;top:max(8px,env(safe-area-inset-top));z-index:45;pointer-events:none;padding:10px 14px;border-radius:14px;background:#ffd76a;color:#3a2604;font:700 14px "Sarabun",sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}}
+#durCustom.off{display:none}
+#verDbg{margin-top:2px;font-size:11px}
 @media (prefers-reduced-motion:reduce){#glint{display:none}#stream .shim,.tw,.tw2{animation:none}}
 @media (max-height:700px){.scene{min-height:170px}.ln b{font-size:16px}.ln i{font-size:12px}.timer{font-size:38px}.chant{padding:6px 10px}}
 </style>
@@ -287,7 +289,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
       <button class="pick" id="pickScreen"><span class="pv" id="pvScreen"></span><b data-i="pickA">ภาชนะและที่รับน้ำ</b><span data-i="pickAd">แบบเดิม: เลือกภาชนะและที่ให้น้ำตกลง</span></button>
       <button class="pick" id="pickGlass"><span class="pv"><svg viewBox="0 0 120 120"><defs><linearGradient id="pgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd6ff"/><stop offset="1" stop-color="#0f5fb0"/></linearGradient></defs><path d="M30 24 L90 24 L83 104 L37 104 Z" fill="rgba(200,230,255,.1)" stroke="#fff" stroke-width="2"/><path d="M33 42 Q60 36 87 42 L83 98 L37 98 Z" fill="url(#pgw)"/><ellipse cx="60" cy="24" rx="30" ry="3" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M38 30 L42 96" stroke="#fff" stroke-width="3" opacity=".35"/></svg></span><b data-i="pickB">เทน้ำ (แก้วน้ำ)</b><span data-i="pickBd">แก้วน้ำที่เทได้ด้วยการเอียงเครื่อง — ทั้งจอเป็นแก้ว หรือแก้วแบบเดิม</span></button>
       <div class="tip"><svg viewBox="0 0 54 66" aria-hidden="true"><rect x="9" y="4" width="28" height="50" rx="5" fill="none" stroke="#ffe49a" stroke-width="2.4"/><rect x="13" y="12" width="20" height="34" rx="1.5" fill="#3d8ee0"/><rect x="13" y="30" width="20" height="16" fill="#9fd0ff"/><circle cx="40" cy="48" r="11" fill="#03122a" stroke="#ffd76a" stroke-width="2"/><rect x="35" y="46" width="10" height="8" rx="1.5" fill="#ffd76a"/><path d="M37 46v-2.5a3 3 0 0 1 6 0V46" fill="none" stroke="#ffd76a" stroke-width="1.8"/><path d="M48.5 41.5a10 10 0 0 0-13-5" fill="none" stroke="#ffd76a" stroke-width="1.8" stroke-linecap="round"/><path d="M34 34.5l1.6 2.3-2.6.9" fill="none" stroke="#ffd76a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-i="tipT">ก่อนเริ่มกรวดน้ำ</b><span data-i="tipB">ถือมือถือหรือไอแพดในแนวตั้ง และเปิดล็อกการหมุนหน้าจอ จอจะได้ไม่หมุนตอนเอียงเท</span><span class="tiphow" data-i="tipHow">iPhone / iPad: ปัดลงจากมุมขวาบน แล้วแตะไอคอนแม่กุญแจที่มีลูกศรวนรอบ · Android: เปิดแผงตั้งค่าด่วน แล้วปิด “หมุนอัตโนมัติ”</span></div>
-      <p class="ver" data-ver></p>
+      <p class="ver" data-ver></p><p class="ver" id="verDbg"></p>
     </section>
     <section id="setup">
       <div class="card">
@@ -301,11 +303,11 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
       <div class="card">
         <h2 data-i="duration">เวลาในการกรวด</h2>
         <div class="chips" id="presets"></div>
-        <div class="two" style="margin-top:10px">
+        <div class="two" id="durCustom" style="margin-top:10px">
           <input type="number" id="dMin" min="0" max="30" inputmode="numeric" aria-label="minutes"><span data-i="min">นาที</span>
           <input type="number" id="dSec" min="0" max="59" inputmode="numeric" aria-label="seconds"><span data-i="sec">วินาที</span>
         </div>
-        <p class="hint" data-i="durHint">ตั้งได้ 10 วินาที ถึง 30 นาที หรือเลือก “ไม่จับเวลา” แล้วกด “เสร็จ” เมื่อกรวดเสร็จ</p>
+        <p class="hint" data-i="durHint">ตั้งเอง: พิมพ์นาทีและวินาที ได้ตั้งแต่ 10 วินาที ถึง 30 นาที · ไม่จับเวลา: นาฬิกานับเดินหน้า กด “เสร็จ” เมื่อกรวดเสร็จ</p>
         <details class="more"><summary data-i="more">ตัวเลือกเพิ่มเติม</summary>
           <label class="f" data-i="dedTitle">คำอุทิศ (ไม่บังคับ)</label>
           <textarea id="ded" rows="2" maxlength="300" data-ip="dedPh"></textarea>
@@ -343,9 +345,9 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
 
 <script>
 {
-const APP_VERSION='31',APP_DATE='2 Dec 2026';
-const DEF={waterLook:'foam',glassFs:true,style:'screen',endSound:'cat',v:1,lang:'th',vessel:'brass',receiver:'cup',duration:60,lineSec:5,volume:80,dedication:''};
-const PRESETS=[30,60,120,180,300,600,0];
+const APP_VERSION='33',APP_DATE='2 Dec 2026';
+const DEF={waterLook:'foam',glassFs:true,style:'screen',endSound:'bell',v:1,lang:'th',vessel:'brass',receiver:'cup',duration:60,lineSec:5,volume:80,dedication:''};
+const PRESETS=[15,30,45,60,120,180,-1,0];let DUR_CUSTOM=false;
 
 /* ---------- Scene parts ---------- */
 const SP=(x,y,w,d)=>`<use href="#spk" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" class="tw" style="animation-delay:${d}s"/>`;
@@ -497,7 +499,7 @@ en:{title:'Water Dedication',subtitle:'Kruat Nam · sharing merit',ready:'Ready'
 backup:'Backup',restore:'Restore',tHome:'Pour',tChant:'Chant',tSet:'Choose',tHow:'How to use',round:'Round',
 chantTitle:'Dedication verse',chantHint:'Recite 3 times while slowly pouring water.',howPourTitle:'How to pour',
 howPour:'<ol class="how"><li>Hold the vessel with your right hand, left hand supporting.</li><li>Start pouring slowly when you begin the verse — a thin, steady stream.</li><li>Think of the people you want to share merit with.</li><li>When the monks begin “Yathā vārivahā…”, or when your time ends, pour out the rest.</li><li>Afterwards, pour the water onto the ground or at the base of a tree.</li></ol>',
-setPour:'Pouring',duration:'Pouring time',vesselL:'Pouring vessel',receiverL:'Water falls onto',v_bottle:'Clear water bottle',v_glass:'Clear glass',v_crystal:'Crystal glass',v_silver:'Silver vase',v_brass:'Brass vase',r_tree:'Tree base',r_garden:'Garden pot',r_soil:'Soil',r_flowers:'Flower bed',r_through:'Through the screen',r_dry:'Dry ground',r_cup:'Brass footed bowl',r_bowl:'Ceramic bowl',r_crystal:'Crystal bowl',min:'min',sec:'sec',durHint:'From 10 seconds to 30 minutes — or choose No timer and press Finish when you are done.',noTimer:'No timer',finishB:'Finish',updNew:'A newer version is ready — tap to update',styleL:'How to pour',tStart:'Home',startT:'Water Dedication',startS:'Choose how you would like to pour',pickA:'Vessel & place',pickAd:'The original style: choose a vessel and where the water falls.',pickB:'Pour water (glass)',pickBd:'A glass of water you pour by tilting the device — the whole screen as the glass, or a glass on the page.',g_fs:'Whole screen is the glass',g_in:'Glass (as before)',lk_foam:'Blue water',tipT:'Before you pour',tipB:'Hold your phone or iPad upright (portrait) and turn on Rotation Lock, so the screen does not turn while you tilt.',tipHow:'iPhone / iPad: swipe down from the top-right corner and tap the lock with the circular arrow. Android: open Quick Settings and turn off Auto-rotate.',landW:'The screen has turned sideways: hold the device upright (portrait) and turn on Rotation Lock',lk_clear:'Clear water',wReady:'Press Start: the whole screen becomes a glass of water',gReady:'Press Start, then tilt to pour',st_screen:'Vessel on screen',st_tilt:'Glass — tilt phone',stHint_screen:'Choose a vessel and where the water falls below.',stHint_tilt:'A full glass of water fills the screen. Tilt your phone like pouring from a jug and the water slowly drains. Tilt it sideways (roll left or right) or forward; it also works with the screen turned sideways.',tvHint:'Tilt to pour',filling:'Filling the glass…',tvDoneShake:'Finished — shake the device or tap Fill again',tiltMore:'Tilt further — the water must reach the rim to pour',tvNoSensor:'Press and hold the glass to pour',tvHold:'Hold to pour',tvExit:'Exit',tvDone:'Finished — merit shared',tvAgain:'Fill again',endL:'Closing sound',endHint:'Tap to hear it. Plays when the pouring finishes.',e_bell:'Bell',e_cat:'Cat meow',e_none:'None',lineSec:'Chant speed (seconds per line)',volume:'Water sound volume',test:'Test sound (3 s)',bell:'Ring a bell when finished',
+setPour:'Pouring',duration:'Pouring time',vesselL:'Pouring vessel',receiverL:'Water falls onto',v_bottle:'Clear water bottle',v_glass:'Clear glass',v_crystal:'Crystal glass',v_silver:'Silver vase',v_brass:'Brass vase',r_tree:'Tree base',r_garden:'Garden pot',r_soil:'Soil',r_flowers:'Flower bed',r_through:'Through the screen',r_dry:'Dry ground',r_cup:'Brass footed bowl',r_bowl:'Ceramic bowl',r_crystal:'Crystal bowl',min:'min',sec:'sec',durHint:'Custom: type minutes and seconds (10 seconds to 30 minutes). No timer: the clock counts up and you press Finish when you are done.',noTimer:'No timer',custom:'Custom',finishB:'Finish',updNew:'A newer version is ready — tap to update',styleL:'How to pour',tStart:'Home',startT:'Water Dedication',startS:'Choose how you would like to pour',pickA:'Vessel & place',pickAd:'The original style: choose a vessel and where the water falls.',pickB:'Pour water (glass)',pickBd:'A glass of water you pour by tilting the device — the whole screen as the glass, or a glass on the page.',g_fs:'Whole screen is the glass',g_in:'Glass (as before)',lk_foam:'Blue water',tipT:'Before you pour',tipB:'Hold your phone or iPad upright (portrait) and turn on Rotation Lock, so the screen does not turn while you tilt.',tipHow:'iPhone / iPad: swipe down from the top-right corner and tap the lock with the circular arrow. Android: open Quick Settings and turn off Auto-rotate.',landW:'The screen has turned sideways: hold the device upright (portrait) and turn on Rotation Lock',lk_clear:'Clear water',wReady:'Press Start: the whole screen becomes a glass of water',gReady:'Press Start, then tilt to pour',st_screen:'Vessel on screen',st_tilt:'Glass — tilt phone',stHint_screen:'Choose a vessel and where the water falls below.',stHint_tilt:'A full glass of water fills the screen. Tilt your phone like pouring from a jug and the water slowly drains. Tilt it sideways (roll left or right) or forward; it also works with the screen turned sideways.',tvHint:'Tilt to pour',filling:'Filling the glass…',tvDoneShake:'Finished — shake the device or tap Fill again',tiltMore:'Tilt further — the water must reach the rim to pour',tvNoSensor:'Press and hold the glass to pour',tvHold:'Hold to pour',tvExit:'Exit',tvDone:'Finished — merit shared',tvAgain:'Fill again',endL:'Closing sound',endHint:'Tap to hear it. Plays when the pouring finishes.',e_bell:'Bell',e_cat:'Cat meow',e_none:'None',lineSec:'Chant speed (seconds per line)',volume:'Water sound volume',test:'Test sound (3 s)',bell:'Ring a bell when finished',
 dedTitle:'Dedication (optional)',dedHint:'Who are you sharing merit with? This text shows above the chant while pouring.',dedPh:'e.g. To my parents, ancestors and all beings',langTitle:'Language',reset:'Reset settings to default',
 durInfo:'Time: ',sessInfo:'Completed: ',times:' ×',never:'Never backed up — tap Backup to save your settings',lastBk:'Last backup: ',daysAgo:' days ago',
 ok:'OK',cancel:'Cancel',resetQ:'Reset all settings?',resetB:'Pouring time, chant speed, volume, bell and dedication text will go back to default. Your completed count stays.',resetDo:'Reset',
@@ -509,9 +511,9 @@ howto:`<h2>How to use</h2>
 <h3>1. Choose page (gear)</h3><ol class="how">
 <li><b>Pouring vessel</b> — tap a picture: clear water bottle, clear glass, crystal glass, silver or brass vase. The one with ✓ and a white frame is selected.</li>
 <li><b>Water falls onto</b> — tree base, garden pot, flower bed, soil, through the screen (water flows down out of the app), dry ground, brass footed bowl, ceramic bowl or crystal bowl. The water sound changes to match.</li>
-<li><b>Pouring time</b> — tap a preset or type minutes and seconds. <b>No timer</b>: the clock counts up and you press <b>Finish</b> when you are done.</li>
+<li><b>Pouring time</b> — tap 15 sec, 30 sec, 45 sec, 1 min, 2 min or 3 min, or tap <b>✎ Custom</b> and type minutes and seconds (10 seconds to 30 minutes). <b>No timer</b>: the clock counts up and you press <b>Finish</b> when you are done.</li>
 <li><b>✎ Edit chant</b> — opens the chant editor.</li>
-<li><b>More options</b> — tap to open: dedication text, chant speed, water volume, test sound, closing sound (bell, cat meow or none — tap to hear).</li>
+<li><b>More options</b> — tap to open: dedication text, chant speed, water volume, test sound, closing sound (bell, cat meow or none — tap to hear; bell is the default).</li>
 <li><b>Begin pouring</b> — goes to the Pour page and starts right away.</li></ol>
 <h3>2. Pour page (water drop)</h3><ol class="how">
 <li><b>Glass</b> (from Pour water on the Home page): choose <b>Whole screen is the glass</b> (the screen fills with water like a real glass) or <b>Glass (as before)</b>, and the water: <b>Blue water</b> or <b>Clear water</b> (both have waves only, no froth or bubbles). <b>Held upright</b> (portrait): the water keeps the real ground level, like a spirit level, so when the device stands straight the water is parallel to the screen edge; turn the device sideways to pour. <b>Lying on a table</b>: the water lies level; tip a side down (or the top edge down) to pour; lifting the top edge does not pour. Like a real glass the water sloshes and flows out only when it reaches the rim; tilt further and further to keep pouring until it is empty. Before you start, hold the device upright and turn on Rotation Lock (as the Home page reminds you), so the screen does not turn while you tilt; if the screen turns sideways a yellow strip at the top reminds you. When it is empty, shake the device (or tap Fill again) to fill a new glass. ✕ (top left) leaves the whole-screen glass. No tilt sensor (e.g. a computer): press and hold the glass. On iPhone/iPad allow “Motion &amp; Orientation”.</li>
@@ -527,7 +529,7 @@ th:{title:'กรวดน้ำ',subtitle:'อุทิศส่วนกุศ
 backup:'สำรองข้อมูล',restore:'กู้คืน',tHome:'กรวดน้ำ',tChant:'บทสวด',tSet:'เลือก',tHow:'วิธีใช้',round:'รอบที่',
 chantTitle:'บทกรวดน้ำ',chantHint:'สวด 3 จบ พร้อมรินน้ำช้าๆ',howPourTitle:'วิธีกรวดน้ำ',
 howPour:'<ol class="how"><li>มือขวาจับภาชนะ มือซ้ายประคอง</li><li>เริ่มรินน้ำช้าๆ พร้อมเริ่มสวด ให้น้ำไหลเป็นสายเล็กๆ ไม่ขาดสาย</li><li>ตั้งจิตนึกถึงผู้ที่ต้องการอุทิศส่วนกุศลให้</li><li>เมื่อพระเริ่ม “ยะถา วาริวะหา…” หรือหมดเวลา ให้รินน้ำที่เหลือจนหมด</li><li>เสร็จแล้วนำน้ำไปเทลงดิน หรือโคนต้นไม้</li></ol>',
-setPour:'การกรวดน้ำ',duration:'เวลาในการกรวด',vesselL:'ภาชนะกรวดน้ำ',receiverL:'ที่รับน้ำ',v_bottle:'ขวดน้ำใส',v_glass:'แก้วน้ำใส',v_crystal:'แก้วคริสตัล',v_silver:'เต้าเงิน',v_brass:'เต้าทองเหลือง',r_tree:'โคนต้นไม้',r_garden:'กระถางในสวน',r_soil:'พื้นดิน',r_flowers:'แปลงดอกไม้',r_through:'ทะลุลงด้านล่าง',r_dry:'พื้นดินแห้งแล้ง',r_cup:'ขันทองเหลือง',r_bowl:'ชามกระเบื้อง',r_crystal:'ชามคริสตัล',min:'นาที',sec:'วินาที',durHint:'ตั้งได้ 10 วินาที ถึง 30 นาที หรือเลือก “ไม่จับเวลา” แล้วกด “เสร็จ” เมื่อกรวดเสร็จ',noTimer:'ไม่จับเวลา',finishB:'เสร็จ',updNew:'มีรุ่นใหม่แล้ว — แตะเพื่ออัปเดต',styleL:'วิธีกรวด',tStart:'หน้าแรก',startT:'กรวดน้ำ',startS:'เลือกแบบที่ต้องการกรวดน้ำ',pickA:'ภาชนะและที่รับน้ำ',pickAd:'แบบเดิม: เลือกภาชนะและที่ให้น้ำตกลง',pickB:'เทน้ำ (แก้วน้ำ)',pickBd:'แก้วน้ำที่เทได้ด้วยการเอียงเครื่อง — ทั้งจอเป็นแก้ว หรือแก้วแบบเดิม',g_fs:'ทั้งจอเป็นแก้ว',g_in:'แก้วแบบเดิม',lk_foam:'น้ำฟ้า',tipT:'ก่อนเริ่มกรวดน้ำ',tipB:'ถือมือถือหรือไอแพดในแนวตั้ง และเปิดล็อกการหมุนหน้าจอ จอจะได้ไม่หมุนตอนเอียงเท',tipHow:'iPhone / iPad: ปัดลงจากมุมขวาบน แล้วแตะไอคอนแม่กุญแจที่มีลูกศรวนรอบ · Android: เปิดแผงตั้งค่าด่วน แล้วปิด “หมุนอัตโนมัติ”',landW:'จอหมุนเป็นแนวนอนอยู่ — ถือเครื่องแนวตั้ง แล้วเปิดล็อกการหมุนหน้าจอ',lk_clear:'น้ำใส',wReady:'กดเริ่ม แล้วทั้งจอจะกลายเป็นแก้วน้ำ',gReady:'กดเริ่ม แล้วเอียงเพื่อริน',st_screen:'ภาชนะบนจอ',st_tilt:'แก้วน้ำ (เอียงมือถือ)',stHint_screen:'เลือกภาชนะและที่รับน้ำด้านล่าง',stHint_tilt:'จะมีแก้วน้ำเต็มแก้วขึ้นมาเต็มจอ เอียงมือถือเหมือนรินน้ำจากเต้า น้ำจะค่อยๆ ลดลง ตะแคงซ้าย ตะแคงขวา หรือคว่ำไปข้างหน้าก็ได้ หมุนจอเป็นแนวนอนก็ใช้ได้',tvHint:'เอียงเพื่อริน',filling:'กำลังเติมน้ำ…',tvDoneShake:'กรวดน้ำเสร็จแล้ว — เขย่าเครื่อง หรือกด “เติมน้ำใหม่”',tiltMore:'เอียงเพิ่มอีก — น้ำต้องถึงขอบแก้วถึงจะไหลออก',tvNoSensor:'กดค้างที่แก้วเพื่อริน',tvHold:'กดค้างเพื่อริน',tvExit:'ออก',tvDone:'กรวดน้ำเสร็จแล้ว',tvAgain:'เติมน้ำใหม่',endL:'เสียงปิดท้าย',endHint:'แตะเพื่อฟังตัวอย่าง เสียงนี้จะดังเมื่อกรวดน้ำเสร็จ',e_bell:'ระฆัง',e_cat:'แมวเหมียว',e_none:'ไม่มี',lineSec:'ความเร็วบทสวด (วินาทีต่อบรรทัด)',volume:'ความดังเสียงน้ำ',test:'ทดลองฟังเสียง (3 วินาที)',bell:'ตีระฆังเมื่อครบเวลา',
+setPour:'การกรวดน้ำ',duration:'เวลาในการกรวด',vesselL:'ภาชนะกรวดน้ำ',receiverL:'ที่รับน้ำ',v_bottle:'ขวดน้ำใส',v_glass:'แก้วน้ำใส',v_crystal:'แก้วคริสตัล',v_silver:'เต้าเงิน',v_brass:'เต้าทองเหลือง',r_tree:'โคนต้นไม้',r_garden:'กระถางในสวน',r_soil:'พื้นดิน',r_flowers:'แปลงดอกไม้',r_through:'ทะลุลงด้านล่าง',r_dry:'พื้นดินแห้งแล้ง',r_cup:'ขันทองเหลือง',r_bowl:'ชามกระเบื้อง',r_crystal:'ชามคริสตัล',min:'นาที',sec:'วินาที',durHint:'ตั้งเอง: พิมพ์นาทีและวินาที ได้ตั้งแต่ 10 วินาที ถึง 30 นาที · ไม่จับเวลา: นาฬิกานับเดินหน้า กด “เสร็จ” เมื่อกรวดเสร็จ',noTimer:'ไม่จับเวลา',custom:'ตั้งเอง',finishB:'เสร็จ',updNew:'มีรุ่นใหม่แล้ว — แตะเพื่ออัปเดต',styleL:'วิธีกรวด',tStart:'หน้าแรก',startT:'กรวดน้ำ',startS:'เลือกแบบที่ต้องการกรวดน้ำ',pickA:'ภาชนะและที่รับน้ำ',pickAd:'แบบเดิม: เลือกภาชนะและที่ให้น้ำตกลง',pickB:'เทน้ำ (แก้วน้ำ)',pickBd:'แก้วน้ำที่เทได้ด้วยการเอียงเครื่อง — ทั้งจอเป็นแก้ว หรือแก้วแบบเดิม',g_fs:'ทั้งจอเป็นแก้ว',g_in:'แก้วแบบเดิม',lk_foam:'น้ำฟ้า',tipT:'ก่อนเริ่มกรวดน้ำ',tipB:'ถือมือถือหรือไอแพดในแนวตั้ง และเปิดล็อกการหมุนหน้าจอ จอจะได้ไม่หมุนตอนเอียงเท',tipHow:'iPhone / iPad: ปัดลงจากมุมขวาบน แล้วแตะไอคอนแม่กุญแจที่มีลูกศรวนรอบ · Android: เปิดแผงตั้งค่าด่วน แล้วปิด “หมุนอัตโนมัติ”',landW:'จอหมุนเป็นแนวนอนอยู่ — ถือเครื่องแนวตั้ง แล้วเปิดล็อกการหมุนหน้าจอ',lk_clear:'น้ำใส',wReady:'กดเริ่ม แล้วทั้งจอจะกลายเป็นแก้วน้ำ',gReady:'กดเริ่ม แล้วเอียงเพื่อริน',st_screen:'ภาชนะบนจอ',st_tilt:'แก้วน้ำ (เอียงมือถือ)',stHint_screen:'เลือกภาชนะและที่รับน้ำด้านล่าง',stHint_tilt:'จะมีแก้วน้ำเต็มแก้วขึ้นมาเต็มจอ เอียงมือถือเหมือนรินน้ำจากเต้า น้ำจะค่อยๆ ลดลง ตะแคงซ้าย ตะแคงขวา หรือคว่ำไปข้างหน้าก็ได้ หมุนจอเป็นแนวนอนก็ใช้ได้',tvHint:'เอียงเพื่อริน',filling:'กำลังเติมน้ำ…',tvDoneShake:'กรวดน้ำเสร็จแล้ว — เขย่าเครื่อง หรือกด “เติมน้ำใหม่”',tiltMore:'เอียงเพิ่มอีก — น้ำต้องถึงขอบแก้วถึงจะไหลออก',tvNoSensor:'กดค้างที่แก้วเพื่อริน',tvHold:'กดค้างเพื่อริน',tvExit:'ออก',tvDone:'กรวดน้ำเสร็จแล้ว',tvAgain:'เติมน้ำใหม่',endL:'เสียงปิดท้าย',endHint:'แตะเพื่อฟังตัวอย่าง เสียงนี้จะดังเมื่อกรวดน้ำเสร็จ',e_bell:'ระฆัง',e_cat:'แมวเหมียว',e_none:'ไม่มี',lineSec:'ความเร็วบทสวด (วินาทีต่อบรรทัด)',volume:'ความดังเสียงน้ำ',test:'ทดลองฟังเสียง (3 วินาที)',bell:'ตีระฆังเมื่อครบเวลา',
 dedTitle:'คำอุทิศ (ไม่บังคับ)',dedHint:'อุทิศให้ใคร พิมพ์ไว้ได้ ข้อความนี้จะขึ้นเหนือบทสวดระหว่างกรวดน้ำ',dedPh:'เช่น ขออุทิศแด่บิดามารดา บรรพบุรุษ และสรรพสัตว์ทั้งหลาย',langTitle:'ภาษา',reset:'คืนค่าตั้งค่าเริ่มต้น',
 durInfo:'เวลา: ',sessInfo:'กรวดแล้ว: ',times:' ครั้ง',never:'ยังไม่เคยสำรองข้อมูล — กด “สำรองข้อมูล” เพื่อเก็บค่าตั้งค่า',lastBk:'สำรองล่าสุดเมื่อ ',daysAgo:' วันที่แล้ว',
 ok:'ตกลง',cancel:'ยกเลิก',resetQ:'คืนค่าตั้งค่าทั้งหมด?',resetB:'เวลากรวด ความเร็วบทสวด ความดัง ระฆัง และคำอุทิศ จะกลับเป็นค่าเริ่มต้น จำนวนครั้งที่กรวดแล้วยังอยู่ครบ',resetDo:'คืนค่า',
@@ -539,9 +541,9 @@ howto:`<h2>วิธีใช้</h2>
 <h3>1. หน้าเลือก (รูปเฟือง)</h3><ol class="how">
 <li><b>ภาชนะกรวดน้ำ</b> — แตะรูป: ขวดน้ำใส แก้วน้ำใส แก้วคริสตัล เต้าเงิน เต้าทองเหลือง อันที่มี ✓ และกรอบขาวคืออันที่เลือก</li>
 <li><b>ที่รับน้ำ</b> — โคนต้นไม้ กระถางในสวน แปลงดอกไม้ พื้นดิน ทะลุลงด้านล่าง (น้ำไหลลงพ้นจอ) พื้นดินแห้งแล้ง ขันทองเหลือง ชามกระเบื้อง ชามคริสตัล เสียงน้ำเปลี่ยนตามที่รับน้ำ</li>
-<li><b>เวลาในการกรวด</b> — แตะปุ่มเวลาสำเร็จรูป หรือพิมพ์นาที/วินาทีเอง <b>ไม่จับเวลา</b>: นาฬิกานับเดินหน้า กรวดเสร็จเมื่อไรให้กดปุ่ม <b>เสร็จ</b></li>
+<li><b>เวลาในการกรวด</b> — แตะ 15 วินาที 30 วินาที 45 วินาที 1 นาที 2 นาที หรือ 3 นาที หรือแตะ <b>✎ ตั้งเอง</b> แล้วพิมพ์นาทีและวินาที (10 วินาที ถึง 30 นาที) <b>ไม่จับเวลา</b>: นาฬิกานับเดินหน้า กรวดเสร็จเมื่อไรให้กดปุ่ม <b>เสร็จ</b></li>
 <li><b>✎ แก้ไขบทสวด</b> — เปิดช่องแก้ไขบทสวด</li>
-<li><b>ตัวเลือกเพิ่มเติม</b> — แตะเพื่อเปิด: คำอุทิศ ความเร็วบทสวด ความดังเสียงน้ำ ทดลองฟังเสียง เสียงปิดท้าย (ระฆัง แมวเหมียว หรือไม่มี แตะเพื่อฟังตัวอย่าง)</li>
+<li><b>ตัวเลือกเพิ่มเติม</b> — แตะเพื่อเปิด: คำอุทิศ ความเร็วบทสวด ความดังเสียงน้ำ ทดลองฟังเสียง เสียงปิดท้าย (ระฆัง แมวเหมียว หรือไม่มี แตะเพื่อฟังตัวอย่าง ค่าเริ่มต้นเป็นระฆัง)</li>
 <li><b>เริ่มกรวดน้ำ</b> — ไปหน้ากรวดน้ำและเริ่มทันที</li></ol>
 <h3>2. หน้ากรวดน้ำ (รูปหยดน้ำ)</h3><ol class="how">
 <li><b>แก้วน้ำ</b> (จาก “เทน้ำ” ในหน้าแรก): เลือก <b>ทั้งจอเป็นแก้ว</b> (น้ำเต็มทั้งจอเหมือนแก้วจริง) หรือ <b>แก้วแบบเดิม</b> และเลือกน้ำ <b>น้ำฟ้า</b> หรือ <b>น้ำใส</b> (ทั้งสองแบบมีแค่คลื่น ไม่มีฟอง) <b>ถือตั้งตรง</b> (แนวตั้ง): ระดับน้ำจะเป็นแนวราบตามพื้นจริง เหมือนลูกน้ำในระดับน้ำช่าง เครื่องตั้งตรงเมื่อไร น้ำจะขนานกับขอบจอ ตะแคงเครื่องเพื่อเทน้ำ <b>วางราบบนโต๊ะ</b>: น้ำจะเรียบ ก้มขอบด้านข้างลง (หรือก้มขอบบนลง) เพื่อเท ยกขอบบนขึ้นน้ำจะไม่ไหล เหมือนแก้วจริง น้ำจะกระฉอก และไหลออกเฉพาะตอนที่น้ำถึงขอบแก้ว ต้องค่อยๆ เอียงเพิ่มไปเรื่อยๆ จนน้ำหมด ก่อนเริ่ม ให้ถือเครื่องแนวตั้งและเปิดล็อกการหมุนหน้าจอ (หน้าแรกมีกล่องเตือนไว้) จอจะไม่หมุนตอนเอียง ถ้าจอหมุนเป็นแนวนอน จะมีแถบสีเหลืองด้านบนเตือน น้ำหมดแล้ว เขย่าเครื่อง (หรือกด “เติมน้ำใหม่”) เพื่อเติมแก้วใหม่ ออกจากแบบทั้งจอกด ✕ มุมซ้ายบน ถ้าเครื่องไม่มีตัววัดการเอียง (เช่น คอมพิวเตอร์) ให้กดค้างที่แก้ว บน iPhone/iPad ให้กด “อนุญาต”</li>
@@ -696,7 +698,7 @@ let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on'
 
 /* ---------- Settings ---------- */
 function fillSettings(){
-  $('presets').innerHTML=PRESETS.map(s=>`<button class="chip${S.duration===s?' on':''}" data-s="${s}">${fmtDur(s)}</button>`).join('');
+  $('presets').innerHTML=PRESETS.map(s=>`<button class="chip" data-s="${s}">${s<0?'✎ '+t('custom'):fmtDur(s)}</button>`).join('');markDur();
   $('vesselChips').innerHTML=Object.keys(VESSELS).map(k=>{const v=VESSELS[k];return `<button class="vc${S.vessel===k?' on':''}" data-v="${k}" aria-pressed="${S.vessel===k}"><svg viewBox="${v.vb}"><g class="vsl" style="transform-origin:${v.o};--r0:${v.r0}deg;--r1:${v.r1}deg">${v.svg}</g></svg><span>${t('v_'+k)}</span></button>`}).join('');
   $('recvChips').innerHTML=Object.keys(RECEIVERS).map(k=>{const r=RECEIVERS[k];return `<button class="vc${S.receiver===k?' on':''}" data-r="${k}" aria-pressed="${S.receiver===k}"><svg viewBox="0 250 300 104">${r.mini||((typeof r.back==='function'?r.back('p'+k):r.back)+r.front)}</svg><span>${t('r_'+k)}</span></button>`}).join('');
   $('endChips').innerHTML=['bell','cat','none'].map(k=>`<button class="chip${S.endSound===k?' on':''}" data-e="${k}">${t('e_'+k)}</button>`).join('');
@@ -705,12 +707,17 @@ function fillSettings(){
   $('vol').value=S.volume;$('volV').textContent=S.volume+'%';
   $('ded').value=S.dedication;
 }
-function setDur(s){s=Math.round(s)||0;S.duration=s<=0?0:clamp(s,10,1800);save();if(state!=='pouring'&&state!=='paused'){state='idle';body.classList.remove('done');setLevel(0)}fillSettings();refreshHome()}
+/* light up the chosen time, show the minute/second boxes only for Custom */
+function markDur(){const cust=DUR_CUSTOM||!PRESETS.includes(S.duration);
+  $('presets').querySelectorAll('[data-s]').forEach(b=>{const v=+b.dataset.s;b.classList.toggle('on',v<0?cust:(!cust&&S.duration===v))});
+  $('durCustom').classList.toggle('off',!cust);$('dMin').value=Math.floor(S.duration/60);$('dSec').value=S.duration%60}
+function setDur(s){s=Math.round(s)||0;S.duration=s<=0?0:clamp(s,10,1800);save();if(state!=='pouring'&&state!=='paused'){state='idle';body.classList.remove('done');setLevel(0)}markDur();refreshHome()}
 $('vesselChips').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vessel=b.dataset.v;save();fillSettings();renderScene()});
 $('recvChips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.receiver=b.dataset.r;save();fillSettings();renderScene();if(A.cur){A.stop(.3);setTimeout(()=>{if(state==='pouring')A.start()},350)}});
 $('endChips').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.endSound=b.dataset.e;fillSettings();A.endSound()});
-$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setDur(+b.dataset.s)});
-['dMin','dSec'].forEach(id=>$(id).addEventListener('change',()=>setDur((+$('dMin').value||0)*60+(+$('dSec').value||0))));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=+b.dataset.s;
+  if(v<0){DUR_CUSTOM=true;markDur();try{$('dMin').focus();$('dMin').select()}catch(_){}}else{DUR_CUSTOM=false;setDur(v)}});
+['dMin','dSec'].forEach(id=>$(id).addEventListener('change',()=>{DUR_CUSTOM=true;setDur((+$('dMin').value||0)*60+(+$('dSec').value||0))}));
 $('lineSec').addEventListener('input',e=>{S.lineSec=+e.target.value;$('lineSecV').textContent=S.lineSec+'s';save()});
 $('vol').addEventListener('input',e=>{S.volume=+e.target.value;$('volV').textContent=S.volume+'%';save();A.setVol()});
 $('ded').addEventListener('input',e=>{S.dedication=e.target.value.slice(0,500);save();$('dedShow').textContent=S.dedication});
@@ -743,10 +750,25 @@ const wholeOn=()=>body.classList.contains('whole');
 const fullFrac=()=>S.glassFs?.8:.8;
 function tvSize(){const sc=$('scene');TV.d=Math.min(2,devicePixelRatio||1);TV.W=sc.clientWidth;TV.H=sc.clientHeight;
   tc.width=Math.max(1,Math.round(TV.W*TV.d));tc.height=Math.max(1,Math.round(TV.H*TV.d));TV.G=null}
+/* How far the picture on the screen is turned from the motion sensors' own upright (portrait) frame,
+   in degrees, counter-clockwise positive (like window.orientation).
+   screen.orientation.angle is NOT used: Safari on iPad measures it from landscape, so an iPad standing
+   upright in portrait reports 90 - that turned the water sideways (version 30-32). */
+const ROT={ty:'',sign:0};
+function uiRot(gx){
+  if(typeof window.orientation==='number')return window.orientation;
+  const o=screen.orientation,ty=String((o&&o.type)||(innerWidth>innerHeight?'landscape':'portrait'));
+  if(ty!==ROT.ty){ROT.ty=ty;ROT.sign=0}
+  if(ty.indexOf('portrait')===0)return /secondary/.test(ty)?180:0;
+  /* landscape: the picture is turned a quarter, toward whichever side the ground was when it turned */
+  if(!ROT.sign&&Math.abs(gx)>.35)ROT.sign=gx>0?-1:1;
+  return 90*(ROT.sign||1)}
 function tvOri(e){if(e.beta==null||e.gamma==null)return;TV.sensor=true;
   const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,v=[Math.cos(b)*Math.sin(g),-Math.sin(b),-Math.cos(b)*Math.cos(g)];
   TV.g=TV.g?TV.g.map((x,i)=>x*.6+v[i]*.4):v;const n=Math.hypot(...TV.g)||1,G=TV.g.map(x=>x/n);
-  const so=((screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0))*Math.PI/180;
+  const rotD=uiRot(G[0]),so=rotD*Math.PI/180;
+  {const now=performance.now();if(!(TV.dbgT>now-600)){TV.dbgT=now;const o=screen.orientation,el=$('verDbg');
+    if(el)el.textContent='β'+Math.round(e.beta)+' γ'+Math.round(e.gamma)+' · '+(o?o.type+' '+o.angle:'-')+' · '+(typeof window.orientation==='number'?window.orientation:'-')+' → '+rotD+'°'}}
   /* gravity as seen on the screen (x right, y down), turned with the screen if it rotated */
   const pc=(x,y)=>{y=-y;return [x*Math.cos(so)+y*Math.sin(so),y*Math.cos(so)-x*Math.sin(so)]};
   const [ax,ay]=pc(G[0],G[1]),m=Math.hypot(ax,ay);
