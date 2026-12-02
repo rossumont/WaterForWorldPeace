@@ -175,6 +175,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
 .landwarn{display:none}
 @media (orientation:landscape) and (pointer:coarse){body.tiltstyle .landwarn{display:block;position:fixed;left:64px;right:124px;top:max(8px,env(safe-area-inset-top));z-index:45;pointer-events:none;padding:10px 14px;border-radius:14px;background:#ffd76a;color:#3a2604;font:700 14px "Sarabun",sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}}
 #durCustom.off{display:none}
+#vessel .vw{display:none}
 #verDbg{margin-top:2px;font-size:11px}
 @media (prefers-reduced-motion:reduce){#glint{display:none}#stream .shim,.tw,.tw2{animation:none}}
 @media (max-height:700px){.scene{min-height:170px}.ln b{font-size:16px}.ln i{font-size:12px}.timer{font-size:38px}.chant{padding:6px 10px}}
@@ -232,6 +233,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
         <svg viewBox="0 -70 300 422" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="svg">
 
           <circle cx="180" cy="290" r="110" fill="url(#gGlow)"/>
+          <g id="vessel"></g>
           <g id="stream">
             <path filter="url(#glow)" id="st0" d="M181 106 C 184 160, 181 230, 180 296" fill="none" stroke="#d9f1ff" stroke-width="12" stroke-linecap="round" opacity=".35"/>
             <path id="st1" d="M181 106 C 184 160, 181 230, 180 296" fill="none" stroke="url(#gStream)" stroke-width="6.5" stroke-linecap="round"/>
@@ -252,7 +254,6 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
             <circle class="drop" cx="180" cy="-2" r="1.6" fill="#dff4ff" style="--dx:22px;--dy:-12px;animation-delay:.45s"/>
           </g>
           <g id="rFront"></g>
-          <g id="vessel"></g>
         </svg>
         <canvas id="tcv"></canvas>
       </div>
@@ -345,7 +346,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
 
 <script>
 {
-const APP_VERSION='33',APP_DATE='2 Dec 2026';
+const APP_VERSION='34',APP_DATE='2 Dec 2026';
 const DEF={waterLook:'foam',glassFs:true,style:'screen',endSound:'bell',v:1,lang:'th',vessel:'brass',receiver:'cup',duration:60,lineSec:5,volume:80,dedication:''};
 const PRESETS=[15,30,45,60,120,180,-1,0];let DUR_CUSTOM=false;
 
@@ -383,12 +384,12 @@ const tao=(g,line,eng)=>`<g transform="translate(181 106) rotate(125)">
   ${SP(-15,70,12,0)+SP(-3,14,8,-1.2)+SP(20,100,7,-.7)}</g>`;
 /* inner water for clear vessels: A = drawing angle, pts = inside outline points, clip = inside shape, st = flow-line x positions [x,y0,y1] */
 const INNER={
- bottle:{A:135,pts:[[-7,0],[7,0],[-22,46],[22,46],[-22,138],[22,138]],clip:'M-6 0 L6 0 L6 15 L7 20 Q20 30 20 46 L20 130 Q20 136 14 136 L-14 136 Q-20 136 -20 130 L-20 46 Q-20 30 -7 20 L-6 15 Z',st:[[-13,22,134],[-4,4,134],[5,4,134],[14,22,134]],full:.85},
- glass:{A:115,pts:[[0,0],[-46,0],[-40,78],[-6,78]],clip:'M-2 1 L-44 1 L-38.5 71 L-7.5 71 Z',st:[[-36,2,70],[-24,2,70],[-12,2,70]],full:.8},
- crystal:{A:115,pts:[[0,0],[-50,0],[-25,50],[-6,30],[-44,30]],clip:'M-2 1 C-2 30 -13 46 -25 47 C-37 46 -48 30 -48 1 Z',st:[[-38,2,34],[-25,2,46],[-12,2,34]],full:.8}
+ bottle:{A:135,vol:.78,pts:[[-7,0],[7,0],[-22,46],[22,46],[-22,138],[22,138]],clip:'M-6 0 L6 0 L6 15 L7 20 Q20 30 20 46 L20 130 Q20 136 14 136 L-14 136 Q-20 136 -20 130 L-20 46 Q-20 30 -7 20 L-6 15 Z',st:[[-13,22,134],[-4,4,134],[5,4,134],[14,22,134]],full:.85},
+ glass:{A:115,vol:.85,pts:[[0,0],[-46,0],[-40,78],[-6,78]],clip:'M-2 1 L-44 1 L-38.5 71 L-7.5 71 Z',st:[[-36,2,70],[-24,2,70],[-12,2,70]],full:.8},
+ crystal:{A:115,vol:.85,pts:[[0,0],[-50,0],[-25,50],[-6,30],[-44,30]],clip:'M-2 1 C-2 30 -13 46 -25 47 C-37 46 -48 30 -48 1 Z',st:[[-38,2,34],[-25,2,46],[-12,2,34]],full:.8}
 };
 const VESSELS={
- bottle:{vb:'95 -18 75 150',o:'131.5px 56.5px',r0:-115,r1:0,svg:`<g transform="translate(181 106) rotate(135)">
+ bottle:{vb:'95 -18 75 150',o:'131.5px 56.5px',r0:-115,r1:0,R:135,jet:9,thMax:170,E:[[-11,0],[11,0],[22,46],[22,138],[-22,138],[-22,46]],svg:`<g transform="translate(181 106) rotate(135)">
   <path d="M-7 0 L7 0 L7 11 L-7 11 Z" fill="rgba(230,245,255,.55)" stroke="rgba(255,255,255,.9)" stroke-width=".8"/>
   <path d="M-7 3 L7 3 M-7 6 L7 6 M-7 9 L7 9" stroke="#fff" stroke-width=".7" opacity=".7"/>
   <rect x="-10.5" y="11" width="21" height="4" rx="1.5" fill="#1e6fd6"/>
@@ -400,7 +401,7 @@ const VESSELS={
   <circle cx="-14" cy="50" r="1.6" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="-8" cy="62" r="1.1" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="10" cy="58" r="1.4" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="15" cy="72" r="1.8" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="-16" cy="96" r="1.3" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="-6" cy="108" r="1.9" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="6" cy="100" r="1.2" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="16" cy="116" r="1.5" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="-12" cy="122" r="1.1" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="2" cy="84" r="1" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="12" cy="90" r="1.3" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="-17" cy="80" r="1.6" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="8" cy="124" r="1.2" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/><circle cx="-3" cy="70" r="1.3" fill="rgba(255,255,255,.35)" stroke="rgba(255,255,255,.85)" stroke-width=".4"/>
   <path d="M-16 34 L-16 128" stroke="#fff" stroke-width="2.4" opacity=".75" stroke-linecap="round"/><ellipse cx="13" cy="60" rx="2.5" ry="14" fill="#fff" opacity=".5" filter="url(#soft)"/>
   ${SP(-15,40,11,0)+SP(12,110,8,-1)}</g>`},
- glass:{vb:'112 18 86 104',o:'155px 69px',r0:-105,r1:0,svg:`<g transform="translate(181 106) rotate(115)">
+ glass:{vb:'112 18 86 104',o:'155px 69px',r0:-105,r1:0,R:115,jet:4,thMax:172,E:[[0,0],[-46,0],[-40,78],[-6,78]],svg:`<g transform="translate(181 106) rotate(115)">
   <path d="M0 0 L-46 0 L-40 78 L-6 78 Z" fill="url(#gGlass)" stroke="rgba(255,255,255,.95)" stroke-width="1.5"/>
   <path class="vw" d="M-3.5 22 L-42.5 22 L-38.5 70 L-7.5 70 Z" fill="url(#gInWater)" opacity=".55"/>
   <ellipse cx="-23" cy="22" rx="19.5" ry="3" fill="#d8f1ff" opacity=".7" class="vw"/>
@@ -408,7 +409,7 @@ const VESSELS={
   <path d="M-40 70 L-6 70 L-6 78 L-40 78 Z" fill="rgba(255,255,255,.5)"/>
   <path d="M-39 8 L-35 64" stroke="#fff" stroke-width="3.5" opacity=".55" stroke-linecap="round"/><path d="M-10 10 L-12 40" stroke="#fff" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
   ${SP(-36,14,11,-.3)+SP(-12,60,8,-1.4)}</g>`},
- crystal:{vb:'104 12 102 112',o:'155px 66px',r0:-105,r1:0,svg:`<g transform="translate(181 106) rotate(115)">
+ crystal:{vb:'104 12 102 112',o:'155px 66px',r0:-105,r1:0,R:115,jet:4,thMax:172,E:[[0,0],[-50,0],[-25,50],[-45,87],[-5,87]],svg:`<g transform="translate(181 106) rotate(115)">
   <ellipse cx="-25" cy="82" rx="20" ry="4.5" fill="url(#gCrystal)" stroke="#fff" stroke-width="1.2"/>
   <path d="M-27.5 49 L-22.5 49 L-22.5 80 L-27.5 80 Z" fill="url(#gCrystal)" stroke="#fff" stroke-width="1"/>
   <ellipse cx="-25" cy="62" rx="4.5" ry="3.5" fill="url(#gCrystal)" stroke="#fff" stroke-width="1"/>
@@ -418,8 +419,8 @@ const VESSELS={
   <ellipse cx="-25" cy="0" rx="25" ry="4.2" fill="none" stroke="#fff" stroke-width="1.4"/>
   <path d="M-44 6 Q-44 26 -34 40" stroke="#fff" stroke-width="3" opacity=".6" fill="none" stroke-linecap="round"/>
   ${SP(-40,12,13,0)+SP(-12,26,10,-.8)+SP(-25,62,8,-1.5)+SP(-8,6,7,-1.1)}</g>`},
- silver:{vb:'56 -28 124 148',o:'115.5px 60px',r0:-115,r1:0,svg:tao('gSilvH','#4a5561','#ffffff')},
- brass:{vb:'56 -28 124 148',o:'115.5px 60px',r0:-115,r1:0,svg:tao('gGoldH','#7a4d00','#fff1a8')}
+ silver:{vb:'56 -28 124 148',o:'115.5px 60px',r0:-115,r1:0,R:125,jet:10,th0:110,th1:150,E:[[-9,0],[9,0],[42,100],[14,131],[-14,131],[-42,100]],svg:tao('gSilvH','#4a5561','#ffffff')},
+ brass:{vb:'56 -28 124 148',o:'115.5px 60px',r0:-115,r1:0,R:125,jet:10,th0:110,th1:150,E:[[-9,0],[9,0],[42,100],[14,131],[-14,131],[-42,100]],svg:tao('gGoldH','#7a4d00','#fff1a8')}
 };
 const flower=(x,y,h,c)=>`<path d="M${x} ${y} Q${x-3} ${y-h/2} ${x} ${y-h}" stroke="#3f8f3a" stroke-width="2" fill="none"/><path d="M${x} ${y-h*.45} q8 -6 12 -2 q-6 6 -12 2" fill="#4caf50"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-h-6}" rx="3.6" ry="6.5" fill="${c}" transform="rotate(${a} ${x} ${y-h})"/>`).join('')}<circle cx="${x}" cy="${y-h}" r="3.2" fill="#ffd54a"/>`;
 const grass=(x,y)=>`<path d="M${x} ${y} l-4 -12 M${x} ${y} l1 -15 M${x} ${y} l5 -11" stroke="#5cb85c" stroke-width="2" stroke-linecap="round"/>`;
@@ -481,7 +482,7 @@ function renderScene(){layout();
     <mask id="wm" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800"><g class="wframe"><rect class="wrect" x="-400" y="0" width="800" height="800" fill="#fff"/></g></mask>
     <g clip-path="url(#wc)"><g class="wframe"><rect class="wrect" x="-400" y="0" width="800" height="800" fill="url(#gInWater)" opacity=".72"/><rect class="wsurf" x="-400" y="0" width="800" height="1.6" fill="#fff" opacity=".85"/></g>
     <g mask="url(#wm)" class="wflow">${I.st.map(([x,a,b])=>`<path d="M${x} ${a} L${x} ${b}" class="wstreak" stroke="#fff" stroke-width="1.3" stroke-dasharray="9 13" stroke-linecap="round" opacity=".55"/>`).join('')}</g></g></g>`}
-  $('vessel').innerHTML=`<g transform="translate(0 ${lipY-106})"><g transform="translate(181 106) scale(${VS}) translate(-181 -106)"><g id="vrot">${wat}${v.svg}</g></g></g>`;
+  thS=null;$('vessel').innerHTML=`<g id="vpos" transform="translate(0 ${lipY-106})"><g transform="translate(181 106) scale(${VS}) translate(-181 -106)"><g id="vrot">${wat}${v.svg}</g></g></g>`;
   setTilt(tilt);
   $('rBack').innerHTML=typeof r.back==='function'?r.back('m'):r.back;$('rFront').innerHTML=r.front;
   const L=r.end-lipY,d=`M181 ${lipY} C 184 ${(lipY+L*.3).toFixed(1)}, 181 ${(lipY+L*.7).toFixed(1)}, 180 ${r.end}`;['st0','st1','st2'].forEach(x=>$(x).setAttribute('d',d));
@@ -517,7 +518,7 @@ howto:`<h2>How to use</h2>
 <li><b>Begin pouring</b> — goes to the Pour page and starts right away.</li></ol>
 <h3>2. Pour page (water drop)</h3><ol class="how">
 <li><b>Glass</b> (from Pour water on the Home page): choose <b>Whole screen is the glass</b> (the screen fills with water like a real glass) or <b>Glass (as before)</b>, and the water: <b>Blue water</b> or <b>Clear water</b> (both have waves only, no froth or bubbles). <b>Held upright</b> (portrait): the water keeps the real ground level, like a spirit level, so when the device stands straight the water is parallel to the screen edge; turn the device sideways to pour. <b>Lying on a table</b>: the water lies level; tip a side down (or the top edge down) to pour; lifting the top edge does not pour. Like a real glass the water sloshes and flows out only when it reaches the rim; tilt further and further to keep pouring until it is empty. Before you start, hold the device upright and turn on Rotation Lock (as the Home page reminds you), so the screen does not turn while you tilt; if the screen turns sideways a yellow strip at the top reminds you. When it is empty, shake the device (or tap Fill again) to fill a new glass. ✕ (top left) leaves the whole-screen glass. No tilt sensor (e.g. a computer): press and hold the glass. On iPhone/iPad allow “Motion &amp; Orientation”.</li>
-<li>The vessel tilts and pours, you hear the water, and the countdown runs. The chant line to recite now glows.</li>
+<li>The vessel tips and pours like a real one: the water inside stays level and runs out over the lip (or out of the spout), so the vessel tips further as it empties. You hear the water, and the countdown runs. The chant line to recite now glows.</li>
 <li><b>Pause / Resume</b> — the same button pauses and continues.</li>
 <li><b>Stop</b> — ends early; the closing sound plays right away. When not pouring, this button becomes <b>Change setup</b> and takes you back to the Choose page.</li>
 <li>When time is up the water sound fades away and the closing sound plays. <b>Pour again</b> repeats with the same choices.</li></ol>
@@ -547,7 +548,7 @@ howto:`<h2>วิธีใช้</h2>
 <li><b>เริ่มกรวดน้ำ</b> — ไปหน้ากรวดน้ำและเริ่มทันที</li></ol>
 <h3>2. หน้ากรวดน้ำ (รูปหยดน้ำ)</h3><ol class="how">
 <li><b>แก้วน้ำ</b> (จาก “เทน้ำ” ในหน้าแรก): เลือก <b>ทั้งจอเป็นแก้ว</b> (น้ำเต็มทั้งจอเหมือนแก้วจริง) หรือ <b>แก้วแบบเดิม</b> และเลือกน้ำ <b>น้ำฟ้า</b> หรือ <b>น้ำใส</b> (ทั้งสองแบบมีแค่คลื่น ไม่มีฟอง) <b>ถือตั้งตรง</b> (แนวตั้ง): ระดับน้ำจะเป็นแนวราบตามพื้นจริง เหมือนลูกน้ำในระดับน้ำช่าง เครื่องตั้งตรงเมื่อไร น้ำจะขนานกับขอบจอ ตะแคงเครื่องเพื่อเทน้ำ <b>วางราบบนโต๊ะ</b>: น้ำจะเรียบ ก้มขอบด้านข้างลง (หรือก้มขอบบนลง) เพื่อเท ยกขอบบนขึ้นน้ำจะไม่ไหล เหมือนแก้วจริง น้ำจะกระฉอก และไหลออกเฉพาะตอนที่น้ำถึงขอบแก้ว ต้องค่อยๆ เอียงเพิ่มไปเรื่อยๆ จนน้ำหมด ก่อนเริ่ม ให้ถือเครื่องแนวตั้งและเปิดล็อกการหมุนหน้าจอ (หน้าแรกมีกล่องเตือนไว้) จอจะไม่หมุนตอนเอียง ถ้าจอหมุนเป็นแนวนอน จะมีแถบสีเหลืองด้านบนเตือน น้ำหมดแล้ว เขย่าเครื่อง (หรือกด “เติมน้ำใหม่”) เพื่อเติมแก้วใหม่ ออกจากแบบทั้งจอกด ✕ มุมซ้ายบน ถ้าเครื่องไม่มีตัววัดการเอียง (เช่น คอมพิวเตอร์) ให้กดค้างที่แก้ว บน iPhone/iPad ให้กด “อนุญาต”</li>
-<li>ภาชนะเอียงรินน้ำ มีเสียงน้ำ เวลานับถอยหลัง บรรทัดบทสวดที่ต้องสวดตอนนั้นจะสว่างขึ้น</li>
+<li>ภาชนะเอียงรินน้ำเหมือนของจริง น้ำข้างในเป็นแนวราบเสมอ และไหลออกทางปากภาชนะ ยิ่งน้ำเหลือน้อย ภาชนะยิ่งเอียงมากขึ้น มีเสียงน้ำ เวลานับถอยหลัง บรรทัดบทสวดที่ต้องสวดตอนนั้นจะสว่างขึ้น</li>
 <li><b>หยุดชั่วคราว / กรวดต่อ</b> — ปุ่มเดียวกัน กดหยุด กดอีกทีไปต่อ</li>
 <li><b>หยุด</b> — จบก่อนเวลา และมีเสียงปิดท้ายทันที ถ้าไม่ได้กำลังกรวด ปุ่มนี้จะเป็น <b>เปลี่ยนภาชนะ/เวลา</b> พากลับไปหน้าเลือก</li>
 <li>ครบเวลา เสียงน้ำค่อยๆ เบาลง แล้วมีเสียงปิดท้าย กด <b>กรวดอีกครั้ง</b> เพื่อกรวดซ้ำแบบเดิม</li></ol>
@@ -643,19 +644,59 @@ function setButtons(){$('whBtn').textContent=t(state==='done'?'tvAgain':'finishB
 }
 let curP=0,tilt=0,tiltTo=0,tiltRaf=0,tLast=0;
 const ease=k=>k*k*(3-2*k);
-function setTilt(k){tilt=k;const v=VESSELS[S.vessel],g=$('vrot');if(!g)return;const [ox,oy]=v.o.split(' ').map(parseFloat),ang=v.r0+(v.r1-v.r0)*ease(k);
-  g.setAttribute('transform',`rotate(${ang.toFixed(2)} ${ox} ${oy})`);updWater(ang)}
-function updWater(ang){const I=INNER[S.vessel];if(!I)return;if(ang===undefined){const v=VESSELS[S.vessel];ang=v.r0+(v.r1-v.r0)*ease(tilt)}
-  const th=(I.A+ang)*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th);let lo=-1e9,hi=1e9;
-  for(const [x,y] of I.pts){const wy=x*sn+y*cs;lo=Math.max(lo,wy);hi=Math.min(hi,wy)}
-  const f=1-curP,yS=f<.004?9999:lo-(lo-hi)*I.full*f;
-  document.querySelectorAll('#svg .wframe').forEach(e=>e.setAttribute('transform',`rotate(${(-(I.A+ang)).toFixed(2)})`));
+/* ---------- the vessel pours like a real one ----------
+   The water inside always stays level with the ground. While it pours, its surface is exactly at the lip,
+   so as the water runs out the vessel has to tip further and further - just like pouring a real glass. */
+function flatPath(d){const t=d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g)||[],P=[];let i=0,c='M',x=0,y=0;const n=()=>parseFloat(t[i++]);
+  while(i<t.length){if(/[A-Za-z]/.test(t[i])){c=t[i++].toUpperCase();if(c==='Z')continue}
+    if(c==='M'||c==='L'){x=n();y=n();P.push([x,y])}
+    else if(c==='Q'){const a=n(),b=n(),e=n(),f=n();for(let k=1;k<=8;k++){const u=k/8,v=1-u;P.push([v*v*x+2*v*u*a+u*u*e,v*v*y+2*v*u*b+u*u*f])}x=e;y=f}
+    else if(c==='C'){const a=n(),b=n(),e=n(),f=n(),g=n(),h=n();for(let k=1;k<=10;k++){const u=k/10,v=1-u;P.push([v*v*v*x+3*v*v*u*a+3*v*u*u*e+u*u*u*g,v*v*v*y+3*v*v*u*b+3*v*u*u*f+u*u*u*h])}x=g;y=h}
+    else i++}
+  return P}
+const polyA=Q=>{let A=0;for(let i=0;i<Q.length;i++){const [x1,y1]=Q[i],[x2,y2]=Q[(i+1)%Q.length];A+=x1*y2-x2*y1}return Math.abs(A)/2};
+/* how much of the inside lies below the line s (measured downward from the lip) when the vessel is tipped th radians */
+function areaBelow(P,th,s){const sn=Math.sin(th),cs=Math.cos(th),Q=[],n=P.length;
+  for(let i=0;i<n;i++){const [x1,y1]=P[i],[x2,y2]=P[(i+1)%n],ax=x1*cs-y1*sn,ay=x1*sn+y1*cs,bx=x2*cs-y2*sn,by=x2*sn+y2*cs,ia=ay>=s,ib=by>=s;
+    if(ia)Q.push([ax,ay]);if(ia!==ib){const k=(s-ay)/(by-ay);Q.push([ax+(bx-ax)*k,s])}}
+  return Q.length>2?polyA(Q):0}
+/* how far to tip so that the water that is left just reaches the lip */
+function angleFor(P,V){let a=0,b=Math.PI;for(let k=0;k<30;k++){const m=(a+b)/2;if(areaBelow(P,m,0)>V)a=m;else b=m}return (a+b)/2}
+/* where the surface is for this much water at this angle (downward from the lip; 0 = right at the lip) */
+function levelFor(P,th,V){if(V<=.01)return 9999;if(areaBelow(P,th,0)<=V)return 0;const sn=Math.sin(th),cs=Math.cos(th);let a=0,b=0;
+  for(const [x,y] of P)b=Math.max(b,x*sn+y*cs);for(let k=0;k<28;k++){const m=(a+b)/2;if(areaBelow(P,th,m)>V)a=m;else b=m}return (a+b)/2}
+for(const k in INNER){const I=INNER[k];I.P=flatPath(I.clip);I.V0=I.vol*polyA(I.P)}
+/* the angle (degrees from upright) the vessel should have for the water that is left */
+function pourTh(){const v=VESSELS[S.vessel],I=INNER[S.vessel],f=1-curP;
+  if(I)return Math.min(v.thMax,(f<=.003?Math.PI:angleFor(I.P,f*I.V0))*180/Math.PI);
+  return v.th0+(v.th1-v.th0)*Math.min(1,curP)}
+let thS=null,thT=0;
+function setTilt(k){tilt=k;poseV()}
+function poseV(){const v=VESSELS[S.vessel],g=$('vrot'),pos=$('vpos');if(!g||!pos)return;const e=ease(tilt),Rd=v.R;
+  /* the angle follows the water, but never jumps (e.g. when Finish is pressed early) */
+  const now=performance.now(),dt=thS===null?0:Math.min(.1,(now-thT)/1000),tg=pourTh();thT=now;
+  thS=thS===null?tg:thS+Math.max(-140*dt,Math.min(140*dt,tg-thS));
+  const ang=v.r0+(thS-Rd-v.r0)*e,a=ang*Math.PI/180,th=(Rd+ang)*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th);
+  /* upright it turns about its middle; while pouring it turns about the lip, so the stream stays attached to the lip */
+  const [ox,oy]=v.o.split(' ').map(parseFloat),px=ox+(181-ox)*e,py=oy+(106-oy)*e;
+  /* the water leaves the lip the way the mouth faces, then falls in a curve onto the middle of the place below */
+  const ux=sn,uy=Math.max(0,-cs),c=v.jet*e;let top=0;for(const [x,y] of v.E)top=Math.max(top,-(x*sn+y*cs));
+  const dx=-(1+2*ux*c)*e,dy=Math.max(0,top*VS-118)*e;
+  pos.setAttribute('transform',`translate(${dx.toFixed(2)} ${(lipY-106+dy).toFixed(2)})`);
+  g.setAttribute('transform',`rotate(${ang.toFixed(2)} ${px.toFixed(2)} ${py.toFixed(2)})`);
+  updWater(Rd+ang);
+  if(e>.3){const r=RECEIVERS[S.receiver],ddx=(1-e)*(181-ox),ddy=(1-e)*(106-oy),qx=px+ddx*Math.cos(a)-ddy*Math.sin(a),qy=py+ddx*Math.sin(a)+ddy*Math.cos(a);
+    const x0=181+VS*(qx-181)+dx,y0=lipY+dy+VS*(qy-106),f=1-curP,w=.35+.65*Math.min(1,f/.12);
+    const d=`M${x0.toFixed(1)} ${y0.toFixed(1)} Q${(x0+ux*c).toFixed(1)} ${(y0+uy*c).toFixed(1)} 180 ${r.end}`;
+    [['st0',12],['st1',6.5],['st2',2]].forEach(([id,sw])=>{const p=$(id);p.setAttribute('d',d);p.setAttribute('stroke-width',(sw*w).toFixed(2))})}}
+function updWater(thDeg){const I=INNER[S.vessel];if(!I)return;const yS=levelFor(I.P,thDeg*Math.PI/180,(1-curP)*I.V0);
+  document.querySelectorAll('#svg .wframe').forEach(e=>e.setAttribute('transform',`rotate(${(-thDeg).toFixed(2)})`));
   document.querySelectorAll('#svg .wrect').forEach(e=>e.setAttribute('y',yS.toFixed(2)));
   const su=document.querySelector('#svg .wsurf');if(su)su.setAttribute('y',(yS-.3).toFixed(2))}
 function tiltGo(to){tiltTo=to;if(!tiltRaf){tLast=performance.now();tiltRaf=requestAnimationFrame(tStep)}}
 function tStep(now){const dt=Math.max(0,(now-tLast)/1200);tLast=now;const d=tiltTo-tilt;
   if(Math.abs(d)<=dt){setTilt(tiltTo);tiltRaf=0;return}setTilt(tilt+Math.sign(d)*dt);tiltRaf=requestAnimationFrame(tStep)}
-function setLevel(p){curP=p;updWater();const r=RECEIVERS[S.receiver],w=r.w;
+function setLevel(p){curP=p;poseV();const r=RECEIVERS[S.receiver],w=r.w;
   document.querySelectorAll('#svg .vw').forEach(e=>e.setAttribute('opacity',(.5*(1-p*.9)).toFixed(3)));
   const c=document.querySelector('#svg .cracks');if(c)c.setAttribute('opacity',(1-p*.75).toFixed(3));
   const sp=document.querySelector('#svg .sprout');if(sp){const k=Math.max(0,(p-.3)/.7);sp.setAttribute('transform',`translate(206 318) scale(${k.toFixed(3)}) translate(-206 -300)`)}
