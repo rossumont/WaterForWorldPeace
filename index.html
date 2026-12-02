@@ -149,6 +149,7 @@ ol.how{padding-left:22px;margin:6px 0}ol.how li{margin:4px 0}
 .seg button.on{background:#fff;color:#06305a}
 .pouring .seg,.paused .seg{opacity:.5;pointer-events:none}
 .seg[hidden]{display:none}
+#segLook{margin-top:-1px}#segLook button{min-height:34px;font-size:13px}
 #tcv{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none}
 .tiltmode #tcv{display:block}.tiltmode #svg{display:none}
 .hero{text-align:center;padding:10px 0 4px}.hero h2{margin:0;font-size:24px}.hero p{margin:4px 0 0;opacity:.8}
@@ -219,6 +220,7 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
     <section id="home">
       <div class="whud" id="whud"><button class="whx" id="whExit" aria-label="Exit">✕</button><div class="whtop"><div id="whChant"></div><div class="whinfo" id="whInfo"></div></div><div class="whbot"><span id="whHint"></span><button class="btn gold" id="whBtn" data-i="finishB">Finish</button></div></div>
       <div class="seg" id="segStyle"><button data-fs="1" data-i="g_fs">Whole screen is the glass</button><button data-fs="0" data-i="g_in">Glass (as before)</button></div>
+      <div class="seg" id="segLook"><button data-look="foam" data-i="lk_foam">Blue with froth</button><button data-look="clear" data-i="lk_clear">Clear water</button></div>
       <div class="scene" id="scene">
         <svg viewBox="0 -70 300 422" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="svg">
 
@@ -335,8 +337,8 @@ body.whole .whud{display:block;position:fixed;inset:0;z-index:41;pointer-events:
 
 <script>
 {
-const APP_VERSION='28',APP_DATE='2 Dec 2026';
-const DEF={glassFs:true,style:'screen',endSound:'cat',v:1,lang:'en',vessel:'brass',receiver:'cup',duration:60,lineSec:5,volume:80,dedication:''};
+const APP_VERSION='29',APP_DATE='2 Dec 2026';
+const DEF={waterLook:'foam',glassFs:true,style:'screen',endSound:'cat',v:1,lang:'en',vessel:'brass',receiver:'cup',duration:60,lineSec:5,volume:80,dedication:''};
 const PRESETS=[30,60,120,180,300,600,0];
 
 /* ---------- Scene parts ---------- */
@@ -489,7 +491,7 @@ en:{title:'Water Dedication',subtitle:'Kruat Nam · sharing merit',ready:'Ready'
 backup:'Backup',restore:'Restore',tHome:'Pour',tChant:'Chant',tSet:'Choose',tHow:'How to use',round:'Round',
 chantTitle:'Dedication verse',chantHint:'Recite 3 times while slowly pouring water.',howPourTitle:'How to pour',
 howPour:'<ol class="how"><li>Hold the vessel with your right hand, left hand supporting.</li><li>Start pouring slowly when you begin the verse — a thin, steady stream.</li><li>Think of the people you want to share merit with.</li><li>When the monks begin “Yathā vārivahā…”, or when your time ends, pour out the rest.</li><li>Afterwards, pour the water onto the ground or at the base of a tree.</li></ol>',
-setPour:'Pouring',duration:'Pouring time',vesselL:'Pouring vessel',receiverL:'Water falls onto',v_bottle:'Clear water bottle',v_glass:'Clear glass',v_crystal:'Crystal glass',v_silver:'Silver vase',v_brass:'Brass vase',r_tree:'Tree base',r_garden:'Garden pot',r_soil:'Soil',r_flowers:'Flower bed',r_through:'Through the screen',r_dry:'Dry ground',r_cup:'Brass footed bowl',r_bowl:'Ceramic bowl',r_crystal:'Crystal bowl',min:'min',sec:'sec',durHint:'From 10 seconds to 30 minutes — or choose No timer and press Finish when you are done.',noTimer:'No timer',finishB:'Finish',updNew:'A newer version is ready — tap to update',styleL:'How to pour',tStart:'Home',startT:'Water Dedication',startS:'Choose how you would like to pour',pickA:'Vessel & place',pickAd:'The original style: choose a vessel and where the water falls.',pickB:'Pour water (glass)',pickBd:'A glass of water you pour by tilting the device — the whole screen as the glass, or a glass on the page.',g_fs:'Whole screen is the glass',g_in:'Glass (as before)',wReady:'Press Start: the whole screen becomes a glass of water',gReady:'Press Start, then tilt to pour',st_screen:'Vessel on screen',st_tilt:'Glass — tilt phone',stHint_screen:'Choose a vessel and where the water falls below.',stHint_tilt:'A full glass of water fills the screen. Tilt your phone like pouring from a jug and the water slowly drains. Tilt it sideways (roll left or right) or forward; it also works with the screen turned sideways.',tvHint:'Tilt to pour',filling:'Filling the glass…',tvDoneShake:'Finished — shake the device or tap Fill again',tiltMore:'Tilt further — the water must reach the rim to pour',tvNoSensor:'Press and hold the glass to pour',tvHold:'Hold to pour',tvExit:'Exit',tvDone:'Finished — merit shared',tvAgain:'Fill again',endL:'Closing sound',endHint:'Tap to hear it. Plays when the pouring finishes.',e_bell:'Bell',e_cat:'Cat meow',e_none:'None',lineSec:'Chant speed (seconds per line)',volume:'Water sound volume',test:'Test sound (3 s)',bell:'Ring a bell when finished',
+setPour:'Pouring',duration:'Pouring time',vesselL:'Pouring vessel',receiverL:'Water falls onto',v_bottle:'Clear water bottle',v_glass:'Clear glass',v_crystal:'Crystal glass',v_silver:'Silver vase',v_brass:'Brass vase',r_tree:'Tree base',r_garden:'Garden pot',r_soil:'Soil',r_flowers:'Flower bed',r_through:'Through the screen',r_dry:'Dry ground',r_cup:'Brass footed bowl',r_bowl:'Ceramic bowl',r_crystal:'Crystal bowl',min:'min',sec:'sec',durHint:'From 10 seconds to 30 minutes — or choose No timer and press Finish when you are done.',noTimer:'No timer',finishB:'Finish',updNew:'A newer version is ready — tap to update',styleL:'How to pour',tStart:'Home',startT:'Water Dedication',startS:'Choose how you would like to pour',pickA:'Vessel & place',pickAd:'The original style: choose a vessel and where the water falls.',pickB:'Pour water (glass)',pickBd:'A glass of water you pour by tilting the device — the whole screen as the glass, or a glass on the page.',g_fs:'Whole screen is the glass',g_in:'Glass (as before)',lk_foam:'Blue with froth',lk_clear:'Clear water',wReady:'Press Start: the whole screen becomes a glass of water',gReady:'Press Start, then tilt to pour',st_screen:'Vessel on screen',st_tilt:'Glass — tilt phone',stHint_screen:'Choose a vessel and where the water falls below.',stHint_tilt:'A full glass of water fills the screen. Tilt your phone like pouring from a jug and the water slowly drains. Tilt it sideways (roll left or right) or forward; it also works with the screen turned sideways.',tvHint:'Tilt to pour',filling:'Filling the glass…',tvDoneShake:'Finished — shake the device or tap Fill again',tiltMore:'Tilt further — the water must reach the rim to pour',tvNoSensor:'Press and hold the glass to pour',tvHold:'Hold to pour',tvExit:'Exit',tvDone:'Finished — merit shared',tvAgain:'Fill again',endL:'Closing sound',endHint:'Tap to hear it. Plays when the pouring finishes.',e_bell:'Bell',e_cat:'Cat meow',e_none:'None',lineSec:'Chant speed (seconds per line)',volume:'Water sound volume',test:'Test sound (3 s)',bell:'Ring a bell when finished',
 dedTitle:'Dedication (optional)',dedHint:'Who are you sharing merit with? This text shows above the chant while pouring.',dedPh:'e.g. To my parents, ancestors and all beings',langTitle:'Language',reset:'Reset settings to default',
 durInfo:'Time: ',sessInfo:'Completed: ',times:' ×',never:'Never backed up — tap Backup to save your settings',lastBk:'Last backup: ',daysAgo:' days ago',
 ok:'OK',cancel:'Cancel',resetQ:'Reset all settings?',resetB:'Pouring time, chant speed, volume, bell and dedication text will go back to default. Your completed count stays.',resetDo:'Reset',
@@ -506,7 +508,7 @@ howto:`<h2>How to use</h2>
 <li><b>More options</b> — tap to open: dedication text, chant speed, water volume, test sound, closing sound (bell, cat meow or none — tap to hear).</li>
 <li><b>Begin pouring</b> — goes to the Pour page and starts right away.</li></ol>
 <h3>2. Pour page (water drop)</h3><ol class="how">
-<li><b>Glass</b> (from Pour water on the Home page): choose <b>Whole screen is the glass</b> (the screen fills with water like a real glass) or <b>Glass (as before)</b>. Press Start: however you are holding the device then counts as “upright”. Tilt it sideways, or tip the top edge down. Like a real glass the water sloshes and flows out only when it reaches the rim; tilt further and further to keep pouring until it is empty. Tip: turn on Rotation Lock so the screen does not turn while you tilt. When it is empty, shake the device (or tap Fill again) to fill a new glass. ✕ (top left) leaves the whole-screen glass. No tilt sensor (e.g. a computer): press and hold the glass. On iPhone/iPad allow “Motion &amp; Orientation”.</li>
+<li><b>Glass</b> (from Pour water on the Home page): choose <b>Whole screen is the glass</b> (the screen fills with water like a real glass) or <b>Glass (as before)</b>, and the water: <b>Blue with froth</b> or <b>Clear water</b> (see-through, only waves on top, no bubbles). Press Start: however you are holding the device then counts as “upright”. Tilt it sideways, or tip the top edge down. Like a real glass the water sloshes and flows out only when it reaches the rim; tilt further and further to keep pouring until it is empty. Tip: turn on Rotation Lock so the screen does not turn while you tilt. When it is empty, shake the device (or tap Fill again) to fill a new glass. ✕ (top left) leaves the whole-screen glass. No tilt sensor (e.g. a computer): press and hold the glass. On iPhone/iPad allow “Motion &amp; Orientation”.</li>
 <li>The vessel tilts and pours, you hear the water, and the countdown runs. The chant line to recite now glows.</li>
 <li><b>Pause / Resume</b> — the same button pauses and continues.</li>
 <li><b>Stop</b> — ends early; the closing sound plays right away. When not pouring, this button becomes <b>Change setup</b> and takes you back to the Choose page.</li>
@@ -519,7 +521,7 @@ th:{title:'กรวดน้ำ',subtitle:'อุทิศส่วนกุศ
 backup:'สำรองข้อมูล',restore:'กู้คืน',tHome:'กรวดน้ำ',tChant:'บทสวด',tSet:'เลือก',tHow:'วิธีใช้',round:'รอบที่',
 chantTitle:'บทกรวดน้ำ',chantHint:'สวด 3 จบ พร้อมรินน้ำช้าๆ',howPourTitle:'วิธีกรวดน้ำ',
 howPour:'<ol class="how"><li>มือขวาจับภาชนะ มือซ้ายประคอง</li><li>เริ่มรินน้ำช้าๆ พร้อมเริ่มสวด ให้น้ำไหลเป็นสายเล็กๆ ไม่ขาดสาย</li><li>ตั้งจิตนึกถึงผู้ที่ต้องการอุทิศส่วนกุศลให้</li><li>เมื่อพระเริ่ม “ยะถา วาริวะหา…” หรือหมดเวลา ให้รินน้ำที่เหลือจนหมด</li><li>เสร็จแล้วนำน้ำไปเทลงดิน หรือโคนต้นไม้</li></ol>',
-setPour:'การกรวดน้ำ',duration:'เวลาในการกรวด',vesselL:'ภาชนะกรวดน้ำ',receiverL:'ที่รับน้ำ',v_bottle:'ขวดน้ำใส',v_glass:'แก้วน้ำใส',v_crystal:'แก้วคริสตัล',v_silver:'เต้าเงิน',v_brass:'เต้าทองเหลือง',r_tree:'โคนต้นไม้',r_garden:'กระถางในสวน',r_soil:'พื้นดิน',r_flowers:'แปลงดอกไม้',r_through:'ทะลุลงด้านล่าง',r_dry:'พื้นดินแห้งแล้ง',r_cup:'ขันทองเหลือง',r_bowl:'ชามกระเบื้อง',r_crystal:'ชามคริสตัล',min:'นาที',sec:'วินาที',durHint:'ตั้งได้ 10 วินาที ถึง 30 นาที หรือเลือก “ไม่จับเวลา” แล้วกด “เสร็จ” เมื่อกรวดเสร็จ',noTimer:'ไม่จับเวลา',finishB:'เสร็จ',updNew:'มีรุ่นใหม่แล้ว — แตะเพื่ออัปเดต',styleL:'วิธีกรวด',tStart:'หน้าแรก',startT:'กรวดน้ำ',startS:'เลือกแบบที่ต้องการกรวดน้ำ',pickA:'ภาชนะและที่รับน้ำ',pickAd:'แบบเดิม: เลือกภาชนะและที่ให้น้ำตกลง',pickB:'เทน้ำ (แก้วน้ำ)',pickBd:'แก้วน้ำที่เทได้ด้วยการเอียงเครื่อง — ทั้งจอเป็นแก้ว หรือแก้วแบบเดิม',g_fs:'ทั้งจอเป็นแก้ว',g_in:'แก้วแบบเดิม',wReady:'กดเริ่ม แล้วทั้งจอจะกลายเป็นแก้วน้ำ',gReady:'กดเริ่ม แล้วเอียงเพื่อริน',st_screen:'ภาชนะบนจอ',st_tilt:'แก้วน้ำ (เอียงมือถือ)',stHint_screen:'เลือกภาชนะและที่รับน้ำด้านล่าง',stHint_tilt:'จะมีแก้วน้ำเต็มแก้วขึ้นมาเต็มจอ เอียงมือถือเหมือนรินน้ำจากเต้า น้ำจะค่อยๆ ลดลง ตะแคงซ้าย ตะแคงขวา หรือคว่ำไปข้างหน้าก็ได้ หมุนจอเป็นแนวนอนก็ใช้ได้',tvHint:'เอียงเพื่อริน',filling:'กำลังเติมน้ำ…',tvDoneShake:'กรวดน้ำเสร็จแล้ว — เขย่าเครื่อง หรือกด “เติมน้ำใหม่”',tiltMore:'เอียงเพิ่มอีก — น้ำต้องถึงขอบแก้วถึงจะไหลออก',tvNoSensor:'กดค้างที่แก้วเพื่อริน',tvHold:'กดค้างเพื่อริน',tvExit:'ออก',tvDone:'กรวดน้ำเสร็จแล้ว',tvAgain:'เติมน้ำใหม่',endL:'เสียงปิดท้าย',endHint:'แตะเพื่อฟังตัวอย่าง เสียงนี้จะดังเมื่อกรวดน้ำเสร็จ',e_bell:'ระฆัง',e_cat:'แมวเหมียว',e_none:'ไม่มี',lineSec:'ความเร็วบทสวด (วินาทีต่อบรรทัด)',volume:'ความดังเสียงน้ำ',test:'ทดลองฟังเสียง (3 วินาที)',bell:'ตีระฆังเมื่อครบเวลา',
+setPour:'การกรวดน้ำ',duration:'เวลาในการกรวด',vesselL:'ภาชนะกรวดน้ำ',receiverL:'ที่รับน้ำ',v_bottle:'ขวดน้ำใส',v_glass:'แก้วน้ำใส',v_crystal:'แก้วคริสตัล',v_silver:'เต้าเงิน',v_brass:'เต้าทองเหลือง',r_tree:'โคนต้นไม้',r_garden:'กระถางในสวน',r_soil:'พื้นดิน',r_flowers:'แปลงดอกไม้',r_through:'ทะลุลงด้านล่าง',r_dry:'พื้นดินแห้งแล้ง',r_cup:'ขันทองเหลือง',r_bowl:'ชามกระเบื้อง',r_crystal:'ชามคริสตัล',min:'นาที',sec:'วินาที',durHint:'ตั้งได้ 10 วินาที ถึง 30 นาที หรือเลือก “ไม่จับเวลา” แล้วกด “เสร็จ” เมื่อกรวดเสร็จ',noTimer:'ไม่จับเวลา',finishB:'เสร็จ',updNew:'มีรุ่นใหม่แล้ว — แตะเพื่ออัปเดต',styleL:'วิธีกรวด',tStart:'หน้าแรก',startT:'กรวดน้ำ',startS:'เลือกแบบที่ต้องการกรวดน้ำ',pickA:'ภาชนะและที่รับน้ำ',pickAd:'แบบเดิม: เลือกภาชนะและที่ให้น้ำตกลง',pickB:'เทน้ำ (แก้วน้ำ)',pickBd:'แก้วน้ำที่เทได้ด้วยการเอียงเครื่อง — ทั้งจอเป็นแก้ว หรือแก้วแบบเดิม',g_fs:'ทั้งจอเป็นแก้ว',g_in:'แก้วแบบเดิม',lk_foam:'น้ำฟ้า มีฟอง',lk_clear:'น้ำใส',wReady:'กดเริ่ม แล้วทั้งจอจะกลายเป็นแก้วน้ำ',gReady:'กดเริ่ม แล้วเอียงเพื่อริน',st_screen:'ภาชนะบนจอ',st_tilt:'แก้วน้ำ (เอียงมือถือ)',stHint_screen:'เลือกภาชนะและที่รับน้ำด้านล่าง',stHint_tilt:'จะมีแก้วน้ำเต็มแก้วขึ้นมาเต็มจอ เอียงมือถือเหมือนรินน้ำจากเต้า น้ำจะค่อยๆ ลดลง ตะแคงซ้าย ตะแคงขวา หรือคว่ำไปข้างหน้าก็ได้ หมุนจอเป็นแนวนอนก็ใช้ได้',tvHint:'เอียงเพื่อริน',filling:'กำลังเติมน้ำ…',tvDoneShake:'กรวดน้ำเสร็จแล้ว — เขย่าเครื่อง หรือกด “เติมน้ำใหม่”',tiltMore:'เอียงเพิ่มอีก — น้ำต้องถึงขอบแก้วถึงจะไหลออก',tvNoSensor:'กดค้างที่แก้วเพื่อริน',tvHold:'กดค้างเพื่อริน',tvExit:'ออก',tvDone:'กรวดน้ำเสร็จแล้ว',tvAgain:'เติมน้ำใหม่',endL:'เสียงปิดท้าย',endHint:'แตะเพื่อฟังตัวอย่าง เสียงนี้จะดังเมื่อกรวดน้ำเสร็จ',e_bell:'ระฆัง',e_cat:'แมวเหมียว',e_none:'ไม่มี',lineSec:'ความเร็วบทสวด (วินาทีต่อบรรทัด)',volume:'ความดังเสียงน้ำ',test:'ทดลองฟังเสียง (3 วินาที)',bell:'ตีระฆังเมื่อครบเวลา',
 dedTitle:'คำอุทิศ (ไม่บังคับ)',dedHint:'อุทิศให้ใคร พิมพ์ไว้ได้ ข้อความนี้จะขึ้นเหนือบทสวดระหว่างกรวดน้ำ',dedPh:'เช่น ขออุทิศแด่บิดามารดา บรรพบุรุษ และสรรพสัตว์ทั้งหลาย',langTitle:'ภาษา',reset:'คืนค่าตั้งค่าเริ่มต้น',
 durInfo:'เวลา: ',sessInfo:'กรวดแล้ว: ',times:' ครั้ง',never:'ยังไม่เคยสำรองข้อมูล — กด “สำรองข้อมูล” เพื่อเก็บค่าตั้งค่า',lastBk:'สำรองล่าสุดเมื่อ ',daysAgo:' วันที่แล้ว',
 ok:'ตกลง',cancel:'ยกเลิก',resetQ:'คืนค่าตั้งค่าทั้งหมด?',resetB:'เวลากรวด ความเร็วบทสวด ความดัง ระฆัง และคำอุทิศ จะกลับเป็นค่าเริ่มต้น จำนวนครั้งที่กรวดแล้วยังอยู่ครบ',resetDo:'คืนค่า',
@@ -536,7 +538,7 @@ howto:`<h2>วิธีใช้</h2>
 <li><b>ตัวเลือกเพิ่มเติม</b> — แตะเพื่อเปิด: คำอุทิศ ความเร็วบทสวด ความดังเสียงน้ำ ทดลองฟังเสียง เสียงปิดท้าย (ระฆัง แมวเหมียว หรือไม่มี แตะเพื่อฟังตัวอย่าง)</li>
 <li><b>เริ่มกรวดน้ำ</b> — ไปหน้ากรวดน้ำและเริ่มทันที</li></ol>
 <h3>2. หน้ากรวดน้ำ (รูปหยดน้ำ)</h3><ol class="how">
-<li><b>แก้วน้ำ</b> (จาก “เทน้ำ” ในหน้าแรก): เลือก <b>ทั้งจอเป็นแก้ว</b> (น้ำเต็มทั้งจอเหมือนแก้วจริง) หรือ <b>แก้วแบบเดิม</b> กดเริ่ม แล้วท่าที่ถือเครื่องอยู่ตอนนั้นจะนับเป็น “ตั้งตรง” ตะแคงเครื่อง หรือก้มขอบบนลง เหมือนแก้วจริง น้ำจะกระฉอก และไหลออกเฉพาะตอนที่น้ำถึงขอบแก้ว ต้องค่อยๆ เอียงเพิ่มไปเรื่อยๆ จนน้ำหมด เคล็ดลับ: เปิดล็อกการหมุนจอไว้ จอจะไม่หมุนตอนเอียง น้ำหมดแล้ว เขย่าเครื่อง (หรือกด “เติมน้ำใหม่”) เพื่อเติมแก้วใหม่ ออกจากแบบทั้งจอกด ✕ มุมซ้ายบน ถ้าเครื่องไม่มีตัววัดการเอียง (เช่น คอมพิวเตอร์) ให้กดค้างที่แก้ว บน iPhone/iPad ให้กด “อนุญาต”</li>
+<li><b>แก้วน้ำ</b> (จาก “เทน้ำ” ในหน้าแรก): เลือก <b>ทั้งจอเป็นแก้ว</b> (น้ำเต็มทั้งจอเหมือนแก้วจริง) หรือ <b>แก้วแบบเดิม</b> และเลือกน้ำ <b>น้ำฟ้า มีฟอง</b> หรือ <b>น้ำใส</b> (ใส มีแค่คลื่นด้านบน ไม่มีฟอง) กดเริ่ม แล้วท่าที่ถือเครื่องอยู่ตอนนั้นจะนับเป็น “ตั้งตรง” ตะแคงเครื่อง หรือก้มขอบบนลง เหมือนแก้วจริง น้ำจะกระฉอก และไหลออกเฉพาะตอนที่น้ำถึงขอบแก้ว ต้องค่อยๆ เอียงเพิ่มไปเรื่อยๆ จนน้ำหมด เคล็ดลับ: เปิดล็อกการหมุนจอไว้ จอจะไม่หมุนตอนเอียง น้ำหมดแล้ว เขย่าเครื่อง (หรือกด “เติมน้ำใหม่”) เพื่อเติมแก้วใหม่ ออกจากแบบทั้งจอกด ✕ มุมซ้ายบน ถ้าเครื่องไม่มีตัววัดการเอียง (เช่น คอมพิวเตอร์) ให้กดค้างที่แก้ว บน iPhone/iPad ให้กด “อนุญาต”</li>
 <li>ภาชนะเอียงรินน้ำ มีเสียงน้ำ เวลานับถอยหลัง บรรทัดบทสวดที่ต้องสวดตอนนั้นจะสว่างขึ้น</li>
 <li><b>หยุดชั่วคราว / กรวดต่อ</b> — ปุ่มเดียวกัน กดหยุด กดอีกทีไปต่อ</li>
 <li><b>หยุด</b> — จบก่อนเวลา และมีเสียงปิดท้ายทันที ถ้าไม่ได้กำลังกรวด ปุ่มนี้จะเป็น <b>เปลี่ยนภาชนะ/เวลา</b> พากลับไปหน้าเลือก</li>
@@ -770,7 +772,8 @@ function tvDeco(G){const xs=G.GI.map(p=>p[0]),ys=G.GI.map(p=>p[1]),x0=Math.min(.
 function setStyle(st){
   if(state==='pouring'||state==='paused'){cancelAnimationFrame(raf);A.stop(.4);lockOff();hl(-1)}
   state='idle';elapsed=0;body.classList.remove('pouring','paused','done');
-  S.style=st;A.flow=st==='tilt'?0:1;$('scene').classList.toggle('tiltmode',st==='tilt');$('segStyle').hidden=st!=='tilt';
+  S.style=st;A.flow=st==='tilt'?0:1;$('scene').classList.toggle('tiltmode',st==='tilt');$('segStyle').hidden=st!=='tilt';$('segLook').hidden=st!=='tilt';
+  document.querySelectorAll('#segLook button').forEach(b=>b.classList.toggle('on',b.dataset.look===S.waterLook));
   document.querySelectorAll('#segStyle button').forEach(b=>b.classList.toggle('on',(b.dataset.fs==='1')===S.glassFs));
   tvReset();if(st==='screen'){tiltGo(0);setLevel(0)}refreshHome();updFs();tvRun()}
 function updFs(){const on=S.style==='tilt'&&S.glassFs&&state!=='idle'&&$('home').classList.contains('on');
@@ -822,7 +825,8 @@ function tvDraw(t,dt){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0)
   const poly=()=>{c.beginPath();GI.forEach(([X,Y],i)=>i?c.lineTo(cx+X,cy+Y):c.moveTo(cx+X,cy+Y));c.closePath()};
   let glassPath,drawGlass=()=>{};
   /* ---- the container behind the water ---- */
-  if(G.kind==='whole'){const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#02060d');bg.addColorStop(1,'#071427');c.fillStyle=bg;c.fillRect(0,0,W,H)}
+  if(G.kind==='whole'){const bg=c.createLinearGradient(0,0,0,H);if(S.waterLook==='clear'){bg.addColorStop(0,'#08111f');bg.addColorStop(1,'#15304f')}else{bg.addColorStop(0,'#02060d');bg.addColorStop(1,'#071427')}c.fillStyle=bg;c.fillRect(0,0,W,H);
+    if(S.waterLook==='clear'){for(let i=0;i<16;i++){const x=(i*173.7)%W,y=H*.25+((i*311.3)%(H*.75)),r=20+(i*37)%50,a=.05+.04*Math.sin(t*.6+i);const rg=c.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(140,190,255,${a.toFixed(3)})`);rg.addColorStop(1,'rgba(140,190,255,0)');c.fillStyle=rg;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()}}}
   else if(G.kind==='phone'){const x=cx-G.pw/2,y=cy-G.ph/2,r=G.pw*.13;
     c.beginPath();c.roundRect?c.roundRect(x,y,G.pw,G.ph,r):c.rect(x,y,G.pw,G.ph);c.fillStyle='#0a1222';c.fill();c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.stroke();
     poly();c.fillStyle='#02060d';c.fill();
@@ -843,26 +847,30 @@ function tvDraw(t,dt){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0)
   /* ---- the water, always level with the real ground: froth on top, fizzing bubbles, bubbles stuck to the glass ---- */
   if(TV.L>0){const P=TV.P||GI.map(([X,Y])=>[X*cs+Y*sn,-X*sn+Y*cs]),y0=TV.y0<1e8?TV.y0:levelY(P,FULL*G.GA*TV.L),yb=Math.max(...P.map(p=>p[1])),yt=Math.min(...P.map(p=>p[1])),dd=dt||.016;
     const amp=1.2+Math.min(12,Math.abs(TV.wv)*7)+TV.flowR*2+(TV.filling?3:0),wv=X=>y0+amp*Math.sin(X*.016+t*2.1)+amp*.45*Math.sin(X*.043-t*3.3)+.6*Math.sin(X*.11+t*5);
-    const F=(TV.foamH||20)*(TV.filling?Math.min(1,TV.fillK*1.6):1)*Math.min(1,.35+TV.L*1.3);
+    const clear=S.waterLook==='clear',F=clear?0:(TV.foamH||20)*(TV.filling?Math.min(1,TV.fillK*1.6):1)*Math.min(1,.35+TV.L*1.3);
     c.save();poly();c.clip();c.translate(cx,cy);c.rotate(ps);
-    const g=c.createLinearGradient(0,y0,0,Math.max(y0+60,yb));g.addColorStop(0,'#bfe8ff');g.addColorStop(.05,'#66bdf4');g.addColorStop(.4,'#2a82d2');g.addColorStop(1,'#0c4590');
+    const g=c.createLinearGradient(0,y0,0,Math.max(y0+60,yb));
+    if(clear){g.addColorStop(0,'rgba(200,238,255,.4)');g.addColorStop(.06,'rgba(140,205,250,.2)');g.addColorStop(.6,'rgba(110,185,245,.16)');g.addColorStop(1,'rgba(90,165,235,.27)')}
+    else{g.addColorStop(0,'#bfe8ff');g.addColorStop(.05,'#66bdf4');g.addColorStop(.4,'#2a82d2');g.addColorStop(1,'#0c4590')}
     c.beginPath();c.moveTo(-D,D);for(let X=-D;X<=D;X+=8)c.lineTo(X,wv(X));c.lineTo(D,D);c.closePath();c.fillStyle=g;c.fill();
     /* soft light rays and moving caustics */
     c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.055)';for(let j=0;j<4;j++){c.beginPath();for(let X=-D;X<=D;X+=12){const Y=y0+F+30+j*36+9*Math.sin(X*.021+t*(1.1+j*.2)+j*1.7);X===-D?c.moveTo(X,Y):c.lineTo(X,Y)}c.stroke()}
     c.globalAlpha=.06;c.fillStyle='#fff';for(let i=0;i<5;i++){const x0=-D/2+i*D/4+Math.sin(t*.4+i)*30;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+40,y0);c.lineTo(x0+120,y0+D);c.lineTo(x0+60,y0+D);c.fill()}c.globalAlpha=1;
+    /* clear water: light dancing on the bottom of the glass */
+    if(clear){c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.09)';for(let j=0;j<3;j++){c.beginPath();for(let X=-D;X<=D;X+=10){const Y=yb-14-j*20+6*Math.sin(X*.05+t*(1.6+j*.3)+j*2);X===-D?c.moveTo(X,Y):c.lineTo(X,Y)}c.stroke()}}
     /* bubbles stuck to the glass (they stay with the glass; the water covers or uncovers them) */
-    c.lineWidth=.8;c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();const hl2=[];
+    if(!clear){c.lineWidth=.8;c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();const hl2=[];
     for(const b of TV.cling||[]){const lx=b.x*cs+b.y*sn,ly=-b.x*sn+b.y*cs;if(ly<wv(lx)+F*.3)continue;c.moveTo(lx+b.r,ly);c.arc(lx,ly,b.r,0,6.283);hl2.push([lx-b.r*.35,ly-b.r*.35,Math.max(.35,b.r*.3)])}
-    c.stroke();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();for(const [x,y,r] of hl2){c.moveTo(x+r,y);c.arc(x,y,r,0,6.283)}c.fill();
+    c.stroke();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();for(const [x,y,r] of hl2){c.moveTo(x+r,y);c.arc(x,y,r,0,6.283)}c.fill()}
     /* fizz: thin streams of tiny bubbles rising from the bottom */
-    for(const col of TV.cols||[])if(TV.bub.length<110&&Math.random()<.32)TV.bub.push({x:col.x+(Math.random()-.5)*4,y:yb-2-Math.random()*8,r:.5+Math.random()*.7,v:40+Math.random()*45,w:Math.random()*6});
-    if(TV.bub.length<110&&Math.random()<.25)TV.bub.push({x:(Math.random()-.5)*Math.min(W,H)*1.2,y:yb-Math.random()*Math.max(20,(yb-y0)*.8),r:.6+Math.random()*1.8,v:25+Math.random()*40,w:Math.random()*6});
+    if(clear)TV.bub=[];else for(const col of TV.cols||[])if(TV.bub.length<110&&Math.random()<.32)TV.bub.push({x:col.x+(Math.random()-.5)*4,y:yb-2-Math.random()*8,r:.5+Math.random()*.7,v:40+Math.random()*45,w:Math.random()*6});
+    if(!clear&&TV.bub.length<110&&Math.random()<.25)TV.bub.push({x:(Math.random()-.5)*Math.min(W,H)*1.2,y:yb-Math.random()*Math.max(20,(yb-y0)*.8),r:.6+Math.random()*1.8,v:25+Math.random()*40,w:Math.random()*6});
     const lp=TV.lip;c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=.8;c.beginPath();
     TV.bub=TV.bub.filter(b=>{b.y-=b.v*dd;b.r=Math.min(3.2,b.r+.35*dd);b.x+=Math.sin(t*5+b.w)*.25+(lp?(lp[0]-b.x)*.004*TV.flowR:0);if(b.y<wv(b.x)+F*.15)return false;c.moveTo(b.x+b.r,b.y);c.arc(b.x,b.y,b.r,0,6.283);return true});c.stroke();
     /* the glass being filled: a stream from the top, splashing into the water */
     if(TV.filling){const sx=Math.sin(t*3)*2,w=9;const sg=c.createLinearGradient(sx-w,0,sx+w,0);sg.addColorStop(0,'rgba(150,215,255,.85)');sg.addColorStop(.5,'#fff');sg.addColorStop(1,'rgba(130,205,255,.85)');
       c.fillStyle=sg;c.fillRect(sx-w/2,yt-5,w,Math.max(0,wv(sx)-yt+5));
-      for(let n=0;n<4;n++)TV.bub.push({x:sx+(Math.random()-.5)*30,y:y0+F+10+Math.random()*90,r:.8+Math.random()*2.4,v:20+Math.random()*60,w:Math.random()*6});
+      if(!clear)for(let n=0;n<4;n++)TV.bub.push({x:sx+(Math.random()-.5)*30,y:y0+F+10+Math.random()*90,r:.8+Math.random()*2.4,v:20+Math.random()*60,w:Math.random()*6});
       if(TV.spray.length<70)for(let n=0;n<3;n++)TV.spray.push({x:(sx+(Math.random()-.5)*14)*cs-(y0-F*.5)*sn,y:(sx+(Math.random()-.5)*14)*sn+(y0-F*.5)*cs,vx:(Math.random()-.5)*260,vy:-120-Math.random()*240,r:.8+Math.random()*1.8,life:.8,scr:1})}
     /* froth on top of the water */
     if(F>1.5){const ft=X=>wv(X)-F*(.82+.18*Math.sin(X*.07+t*.6))-1.6*Math.abs(Math.sin(X*.21+t*.35)),fb=X=>wv(X)+F*.22+2*Math.sin(X*.05-t);
@@ -872,7 +880,12 @@ function tvDraw(t,dt){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0)
       for(const cl of TV.cells||[]){const X=-D+cl.u*2*D+Math.sin(t*.3+cl.u*40)*2,a1=ft(X),b1=fb(X),Y=a1+(b1-a1)*cl.v,r=cl.r*(1-cl.v*.55)*Math.min(1,F/22);if(r<.4)continue;c.moveTo(X+r,Y);c.arc(X,Y,r,0,6.283);hl3.push([X-r*.35,Y-r*.4,r*.32])}
       c.stroke();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();for(const [x,y,r] of hl3){c.moveTo(x+r,y);c.arc(x,y,r,0,6.283)}c.fill();
       c.beginPath();for(let X=-D;X<=D;X+=6)X===-D?c.moveTo(X,ft(X)):c.lineTo(X,ft(X));c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=1.6;c.stroke()}
-    else{c.beginPath();for(let X=-D;X<=D;X+=8)X===-D?c.moveTo(X,wv(X)):c.lineTo(X,wv(X));c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.stroke()}
+    else{/* just the surface: a bright line, soft light under it and glints that come and go */
+      const sg2=c.createLinearGradient(0,y0-3,0,y0+22);sg2.addColorStop(0,'rgba(255,255,255,.4)');sg2.addColorStop(1,'rgba(255,255,255,0)');
+      c.beginPath();c.moveTo(-D,y0+24);for(let X=-D;X<=D;X+=8)c.lineTo(X,wv(X));c.lineTo(D,y0+24);c.closePath();c.fillStyle=sg2;c.fill();
+      c.beginPath();for(let X=-D;X<=D;X+=8)X===-D?c.moveTo(X,wv(X)):c.lineTo(X,wv(X));c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=2;c.stroke();
+      for(let i=0;i<14;i++){const X=-D/2+((i*97.3)%D),a2=Math.max(0,Math.sin(t*2+i*1.7));if(a2<.35)continue;const Y=wv(X)+1.5;c.globalAlpha=a2;c.fillStyle='#fff';c.beginPath();c.arc(X,Y,1+a2*1.4,0,6.283);c.fill();
+        c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=.8;c.beginPath();c.moveTo(X-6*a2,Y);c.lineTo(X+6*a2,Y);c.moveTo(X,Y-5*a2);c.lineTo(X,Y+5*a2);c.stroke()}c.globalAlpha=1}
     /* white water rushing over the lip */
     if(TV.flowR>.02&&lp){const r=8+26*TV.flowR,rg=c.createRadialGradient(lp[0],lp[1],0,lp[0],lp[1],r);rg.addColorStop(0,'rgba(255,255,255,.7)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.beginPath();c.arc(lp[0],lp[1],r,0,6.283);c.fill()}
     c.restore()}
@@ -894,6 +907,7 @@ function tvDraw(t,dt){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0)
     c.globalAlpha=1;c.restore()}}
 const hold=v=>e=>{if(!TV.sensor){e.preventDefault();TV.hold=v}};tc.addEventListener('pointerdown',hold(true));['pointerup','pointerleave','pointercancel'].forEach(n=>tc.addEventListener(n,hold(false)));
 $('segStyle').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;S.glassFs=b.dataset.fs==='1';setStyle('tilt')});
+$('segLook').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b||state==='pouring'||state==='paused')return;S.waterLook=b.dataset.look;TV.bub=[];document.querySelectorAll('#segLook button').forEach(x=>x.classList.toggle('on',x===b))});
 $('pickScreen').onclick=()=>{setStyle('screen');go('setup')};
 $('pickGlass').onclick=()=>{tvListen();setStyle('tilt');go('home')};
 $('whExit').onclick=()=>{if(state==='pouring'||state==='paused'){A.stop(.3);lockOff();hl(-1)}state='idle';body.classList.remove('pouring','paused','done');tvReset();refreshHome();updFs()};
