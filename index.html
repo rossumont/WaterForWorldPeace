@@ -307,6 +307,7 @@ body.fsglass #home{padding-top:max(6px,env(safe-area-inset-top))}
     <!-- HOW TO -->
     <section id="howto">
       <div class="card" data-ih="howto"></div>
+      <p class="hint" style="text-align:center">Version 23 · 2 Dec 2026</p>
     </section>
   </main>
   <nav id="nav">
@@ -641,7 +642,7 @@ async function lockOn(){try{if('wakeLock' in navigator)wake=await navigator.wake
 function lockOff(){try{wake&&wake.release()}catch(e){}wake=null}
 function start(){
   if(state==='pouring'){pause();return}
-  if(S.style==='tilt'){if(state==='idle'||state==='done'){TV.L=1;TV.el=0;TV.bub=[];TV.k=-1}state='pouring';body.classList.remove('done','paused');body.classList.add('pouring');
+  if(S.style==='tilt'){if(state==='idle'||state==='done'){TV.L=1;TV.el=0;TV.bub=[];TV.k=-1}TV.g0=TV.g?TV.g.map(x=>x/(Math.hypot(...TV.g)||1)):null;TV.psiT=0;state='pouring';body.classList.remove('done','paused');body.classList.add('pouring');
     if(S.glassFs)fsEnter();A.flow=0;A.start();tvListen();lockOn();setStatus();setButtons();updFs();return}
   if(state==='idle'||state==='done'){elapsed=0;setLevel(0)}
   state='pouring';t0=performance.now();body.classList.remove('done','paused');body.classList.add('pouring');
@@ -713,12 +714,16 @@ $('fsBtn').onclick=()=>{try{const d=document,el=d.documentElement;if(d.fullscree
 const TV={L:1,psi:0,psiT:0,vel:0,raf:0,last:0,el:0,sensor:false,hold:false,bub:[],W:0,H:0,d:1,flowR:0,listening:false,k:-1};
 const FULL=.85,tc=$('tcv'),tx=tc.getContext('2d');
 function tvSize(){const sc=$('scene');TV.d=Math.min(2,devicePixelRatio||1);TV.W=sc.clientWidth;TV.H=sc.clientHeight;tc.width=Math.max(1,TV.W*TV.d);tc.height=Math.max(1,TV.H*TV.d)}
+/* Tilt is measured from how the device was held when pouring started, so it works held upright, flat on a lap or on a table */
 function tvOri(e){if(e.beta==null||e.gamma==null)return;TV.sensor=true;
-  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,gx=Math.cos(b)*Math.sin(g),gy=Math.sin(b);
-  if(Math.hypot(gx,gy)<.22)return;
-  /* screen turned sideways (landscape): turn the reading with it */
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,v=[Math.cos(b)*Math.sin(g),-Math.sin(b),-Math.cos(b)*Math.cos(g)];
+  TV.g=TV.g?TV.g.map((x,i)=>x*.7+v[i]*.3):v;const n=Math.hypot(...TV.g)||1,G=TV.g.map(x=>x/n);
+  if(state!=='pouring'||!TV.g0){TV.g0=G;TV.psiT=0;return}
+  const g0=TV.g0,dot=Math.max(-1,Math.min(1,G[0]*g0[0]+G[1]*g0[1]+G[2]*g0[2])),th=Math.acos(dot);
+  const dx=G[0]-g0[0],dy=-(G[1]-g0[1]);
   let so=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);
-  TV.psiT=-(Math.atan2(gx,gy)+so*Math.PI/180)}
+  const phi=Math.atan2(dx,dy)+so*Math.PI/180,lat=Math.sin(phi),sg=Math.abs(lat)>.25?Math.sign(lat):(TV.sg||1);TV.sg=sg;
+  TV.psiT=-th*sg}
 async function tvListen(){if(TV.listening)return;TV.listening=true;
   try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission()}catch(e){}
   addEventListener('deviceorientation',tvOri)}
@@ -801,7 +806,7 @@ function tvDraw(t){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0);
 const hold=v=>e=>{if(!TV.sensor){e.preventDefault();TV.hold=v}};tc.addEventListener('pointerdown',hold(true));['pointerup','pointerleave','pointercancel'].forEach(n=>tc.addEventListener(n,hold(false)));
 $('segStyle').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;S.glassFs=b.dataset.fs==='1';setStyle('tilt')});
 $('pickScreen').onclick=()=>{setStyle('screen');go('setup')};
-$('pickGlass').onclick=()=>{setStyle('tilt');go('home')};
+$('pickGlass').onclick=()=>{tvListen();setStyle('tilt');go('home')};
 $('fsExit').onclick=()=>{if(state==='pouring'||state==='paused'){A.stop(.3);lockOff();hl(-1)}state='idle';body.classList.remove('pouring','paused','done');TV.L=1;TV.el=0;TV.k=-1;refreshHome();updFs()};
 {const v=VESSELS.brass,r=RECEIVERS.cup;$('pvScreen').innerHTML=`<svg viewBox="70 -20 200 370"><g transform="translate(-20 -10) scale(1.35)"><g class="vsl" style="transform-origin:${v.o};--r0:${v.r0}deg;--r1:${v.r1}deg">${v.svg}</g></g>${r.back}${r.front}</svg>`}
 /* sparkling water glints in the background */
