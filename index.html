@@ -1068,7 +1068,7 @@ function tvGeo(){const W=Math.max(60,TV.W),H=Math.max(120,TV.H),cx=W/2,cy=H/2;
   const bottleGI=(x0,y0,x1,y1)=>{const w=x1-x0,h=y1-y0,mx=(x0+x1)/2,nw=w*.13,yNb=y0+h*.08,yS=y0+h*.42,cv=u=>{const v=1-u;return [v*v*v*nw+3*v*v*u*nw+3*v*u*u*(w/2)+u*u*u*(w/2),v*v*v*yNb+3*v*v*u*(yNb+(yS-yNb)*.3)+3*v*u*u*(yNb+(yS-yNb)*.7)+u*u*u*yS]};
     const R=[[mx-nw,y0],[mx+nw,y0],[mx+nw,yNb]];for(let k=1;k<=12;k++){const [X,Y]=cv(k/12);R.push([mx+X,Y])}
     R.push([x1,y1],[x0,y1]);for(let k=12;k>=1;k--){const [X,Y]=cv(k/12);R.push([mx-X,Y])}R.push([mx-nw,yNb]);return R};
-  const bottleG=G=>{const nw=Math.abs(G.GI[1][0]-G.GI[0][0])/2;return Object.assign(G,{outlined:1,bottle:1,neck:1,glug:1,GA:clipArea(G.GI,-1e9),ow:nw*.8,sw:.55,mouthW:nw})};
+  const bottleG=G=>{const nw=Math.abs(G.GI[1][0]-G.GI[0][0])/2;return Object.assign(G,{outlined:1,bottle:1,neck:1,glug:1,GA:clipArea(G.GI,-1e9),ow:nw*.85,sw:.75,mouthW:nw})};
   /* the 1.5-litre glass: a big tumbler nearly as tall as the screen, a little narrower at the bottom.
      Water spills over the rim on either side, and the free space beside the glass lets you see the stream. */
   const bigGI=(X0,Y0,X1,Y1)=>{const w=X1-X0,h=Y1-Y0,mx=(X0+X1)/2,tw=w*.37,bw=w*.3,yT=Y0+h*.1,yB=Y1-h*.01;return [[mx-tw,yT],[mx+tw,yT],[mx+bw,yB],[mx-bw,yB]]};
@@ -1097,7 +1097,7 @@ function tvFrame(now){if(S.style!=='tilt')return;const dt=Math.max(0,Math.min(.0
   const ang=Math.abs(Math.atan2(Math.sin(TV.wa),Math.cos(TV.wa)))*180/Math.PI,Vf=FULL*G.GA;
   let q=0;if(run&&TV.filling){TV.fillK=Math.min(1,TV.fillK+dt/2.4);TV.L=TV.fillK;if(TV.fillK>=1)TV.filling=false}
   else if(run&&TV.L>0&&h>.6){const hh=Math.min(h,G.gh*.5),ow=G.ow||G.wt;q=.35*ow*Math.pow(hh,1.5)+1.2*ow*hh;
-    if(G.glug){const ph=(TV.el*3.2)%1;q*=.25+.75*Math.pow(Math.sin(ph*Math.PI),2)}}  /* a bottle glugs: air has to get in through the same small mouth */
+    if(G.glug){/* the deeper the mouth is under water, the harder it gushes and the less it glugs */const deep=Math.min(1,h/((G.mouthW||20)*1.2)),base=.3+.6*deep,ph=(TV.el*3.2)%1;q*=(base+(1-base)*Math.pow(Math.sin(ph*Math.PI),2))*(1+.5*deep)}}  /* a bottle glugs: air has to get in through the same small mouth */
   TV.L=Math.max(0,TV.L-q*dt/Vf);
   if(auto&&TV.L>0){const dT=S.duration>0?Math.max(6,S.duration):45;TV.L=Math.max(0,TV.L-dt/dT);TV.flowR=Math.max(TV.flowR,.55)}
   const qRef=.35*(G.ow||G.wt)*Math.pow(G.gh*.03,1.5);TV.flowR=q>0?Math.max(.08,Math.min(1,Math.sqrt(q/qRef))):0;TV.ang=ang;
