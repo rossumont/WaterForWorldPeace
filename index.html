@@ -1224,14 +1224,21 @@ function tvDraw(t,dt){const W=TV.W,H=TV.H,c=tx;c.setTransform(TV.d,0,0,TV.d,0,0)
   /* ---- the stream leaving the lip: along the rim, then falling in an arc ---- */
   if(TV.flowR>.01&&TV.lip&&TV.L>0){const p=TV.lip,o=TV.oth,dx=p[0]-o[0],dy=p[1]-o[1],dl=Math.hypot(dx,dy)||1;let ux=dx/dl,uy=dy/dl;
     const p0=p;
-    if(G.neck){const ax=-.65*sn+.35*ux,ay=-.65*cs+.35*uy,al=Math.hypot(ax,ay)||1;ux=ax/al;uy=ay/al}
-    const g=1700,v0=Math.sqrt(2*g*Math.max(2,TV.h))*.55*(G.neck?1.4:1),w=(1.5+10*Math.pow(TV.flowR,.6))*(G.sw||1);
-    c.save();c.translate(cx,cy);c.rotate(ps);const pts=[];for(let k=0;k<=40;k++){const s2=k*.035;pts.push([p0[0]+ux*v0*s2,p0[1]+uy*v0*s2+.5*g*s2*s2])}
-    c.lineCap='round';c.lineJoin='round';
-    c.beginPath();pts.forEach(([X,Y],k)=>k?c.lineTo(X,Y):c.moveTo(X,Y));c.strokeStyle='rgba(120,195,255,.55)';c.lineWidth=w+3;c.stroke();
-    c.beginPath();pts.forEach(([X,Y],k)=>k?c.lineTo(X,Y):c.moveTo(X,Y));c.strokeStyle='rgba(225,244,255,.95)';c.lineWidth=w;c.stroke();
-    c.beginPath();pts.forEach(([X,Y],k)=>k?c.lineTo(X-w*.18,Y):c.moveTo(X-w*.18,Y));c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=Math.max(1,w*.25);c.stroke();
-    if(TV.spray.length<60)for(let n=0;n<3;n++)TV.spray.push({x:p0[0],y:p0[1],vx:ux*v0*(.6+Math.random()*.6)+(Math.random()-.5)*60,vy:uy*v0*(.6+Math.random()*.6)-Math.random()*80,r:.8+Math.random()*2,life:1});
+    if(G.neck){/* out along the neck */ux=-sn;uy=-cs}
+    /* water never shoots up against gravity: it spills over the lower lip and falls */
+    if(uy<-.12){const sx=Math.sign(ux)||Math.sign(dx)||1;uy=-.12;ux=sx*Math.sqrt(1-uy*uy)}
+    const g=1700,v0=Math.sqrt(2*g*Math.max(2,TV.h))*.42,w=Math.max(3,(2+8*Math.pow(TV.flowR,.6))*(G.sw||1)),N=28,dS=.03;
+    c.save();c.translate(cx,cy);c.rotate(ps);
+    /* a clear, tapering ribbon of water that thins as it falls, with a slight wobble */
+    const L=[],R=[],C=[];for(let k=0;k<=N;k++){const s2=k*dS,X=p0[0]+ux*v0*s2,Y=p0[1]+uy*v0*s2+.5*g*s2*s2,tx=ux*v0,ty=uy*v0+g*s2,tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
+      const hw=w*.5*(.35+.65/(1+k*.12)),wb=Math.sin(k*.8+t*16)*Math.min(1.6,k*.12);C.push([X+nx*wb,Y+ny*wb]);L.push([X+nx*(wb+hw),Y+ny*(wb+hw)]);R.push([X+nx*(wb-hw),Y+ny*(wb-hw)])}
+    c.beginPath();L.forEach(([X,Y],k)=>k?c.lineTo(X,Y):c.moveTo(X,Y));for(let k=R.length-1;k>=0;k--)c.lineTo(R[k][0],R[k][1]);c.closePath();
+    c.fillStyle=S.waterLook==='clear'?'rgba(215,240,255,.5)':'rgba(160,215,255,.72)';c.fill();c.strokeStyle='rgba(225,245,255,.45)';c.lineWidth=.8;c.stroke();
+    c.lineCap='round';c.lineJoin='round';c.beginPath();C.forEach(([X,Y],k)=>k?c.lineTo(X,Y):c.moveTo(X,Y));c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=Math.max(1,w*.2);c.stroke();
+    /* the end of the stream breaks into drops that keep falling */
+    const sE=N*dS,ex=C[N][0],ey=C[N][1];
+    if(TV.spray.length<70)for(let n=0;n<2;n++)TV.spray.push({x:ex+(Math.random()-.5)*w,y:ey,vx:ux*v0*(.85+Math.random()*.3)+(Math.random()-.5)*30,vy:uy*v0+g*sE,r:.6+Math.random()*1.6,life:.9});
+    if(Math.random()<.3&&TV.spray.length<70)TV.spray.push({x:p0[0],y:p0[1],vx:ux*v0*.6+(Math.random()-.5)*20,vy:Math.abs(uy*v0)*.2,r:.5+Math.random(),life:.5});
     c.restore()}
   if(TV.spray.length){c.save();c.translate(cx,cy);c.rotate(ps);c.fillStyle='#fff';TV.spray.forEach(s=>{if(s.scr){const x=s.x*cs+s.y*sn,y=-s.x*sn+s.y*cs;s.x=x;s.y=y;s.scr=0}});
     TV.spray=TV.spray.filter(s=>{s.vy+=1700*(dt||.016);s.x+=s.vx*(dt||.016);s.y+=s.vy*(dt||.016);s.life-=(dt||.016)*1.3;if(s.life<=0||Math.abs(s.x)>D||Math.abs(s.y)>D||(s.f&&s.vy>0&&s.y>TV.sy+2))return false;c.globalAlpha=Math.min(1,s.life*1.5)*.9;c.beginPath();c.arc(s.x,s.y,s.r,0,6.283);c.fill();return true});
